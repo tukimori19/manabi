@@ -33,6 +33,7 @@
   .big { font-size:2.6rem; font-weight:bold; color:var(--accent); }
   .btn { border:none; background:var(--accent); color:#fff; font:inherit; font-weight:bold; font-size:1.3rem; padding:12px 32px; border-radius:999px; cursor:pointer; box-shadow:0 4px 0 #b9532f; margin-top:12px; }
   .best { color:var(--leaf); font-weight:bold; }
+  .backlink { margin-top:20px; color:var(--leaf); font-weight:bold; font-size:1.1rem; text-decoration:none; border-bottom:2px solid var(--leaf); padding-bottom:2px; }
 </style>
 </head>
 <body>
@@ -133,7 +134,8 @@ function finish() {
     overlay.innerHTML = `<p style="font-size:1.3rem">クリア！ ${msg}</p>
       <p class="big">${sec.toFixed(1)}びょう</p>
       <p class="best">${isBest ? '🏆 じこベスト こうしん！' : `じこベスト：${best.toFixed(1)}びょう`}</p>
-      <button class="btn" onclick="start()">もういちど</button>`;
+      <button class="btn" onclick="start()">もういちど</button>
+      <a class="backlink" href="../">← まなびの森へもどる</a>`;
     overlay.style.display = 'flex';
   }, 350);
 }
