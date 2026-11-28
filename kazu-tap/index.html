@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>1から10まで じゅんばんにタッチ！（小1算数）｜まなびの森</title>
+<meta name="description" content="ばらばらにならんだ1〜10の数字を、じゅんばんにタッチしてけそう。タイムにちょうせん！">
+<meta property="og:title" content="1から10まで じゅんばんにタッチ！（小1算数）">
+<meta property="og:description" content="ばらばらにならんだ1〜10の数字を、じゅんばんにタッチしてけそう。タイムにちょうせん！">
+<meta property="og:type" content="article">
+<meta property="og:image" content="ogp.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root { --bg:#fdf8ee; --ink:#2f3a2f; --leaf:#4f9a5a; --sub:#7a8577; --accent:#e9724c; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; height:100%; }
+  body { font-family:"Hiragino Maru Gothic ProN","M PLUS Rounded 1c","Noto Sans JP",sans-serif; background:var(--bg); color:var(--ink); display:flex; flex-direction:column; user-select:none; -webkit-user-select:none; }
+  .top { max-width:720px; width:100%; margin:0 auto; padding:12px 16px 0; }
+  .back { color:var(--leaf); text-decoration:none; font-weight:bold; }
+  h1 { color:var(--leaf); margin:8px 0 4px; font-size:1.4rem; }
+  .bar { display:flex; justify-content:space-between; align-items:center; font-weight:bold; font-size:1.2rem; margin:8px 0; }
+  .next b { color:var(--accent); font-size:1.6rem; }
+  .time { font-variant-numeric:tabular-nums; }
+  .field { position:relative; flex:1; max-width:720px; width:calc(100% - 32px); margin:0 auto 16px; background:#fff; border-radius:20px; box-shadow:0 3px 0 #e6dcc6; overflow:hidden; min-height:320px; touch-action:manipulation; }
+  .num { position:absolute; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:bold; color:#fff; cursor:pointer; box-shadow:0 4px 0 rgba(0,0,0,.18); transition:transform .1s; border:none; font-family:inherit; padding:0; }
+  .num:active { transform:scale(.92); }
+  .num.miss { animation:shake .3s; }
+  .num.gone { animation:gone .3s forwards; pointer-events:none; }
+  @keyframes gone { to { transform:scale(1.5); opacity:0; } }
+  @keyframes shake { 25% { translate:-6px 0; } 75% { translate:6px 0; } }
+  .overlay { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; background:rgba(255,255,255,.94); padding:20px; z-index:5; }
+  .overlay p { margin:6px 0; line-height:1.7; }
+  .big { font-size:2.6rem; font-weight:bold; color:var(--accent); }
+  .btn { border:none; background:var(--accent); color:#fff; font:inherit; font-weight:bold; font-size:1.3rem; padding:12px 32px; border-radius:999px; cursor:pointer; box-shadow:0 4px 0 #b9532f; margin-top:12px; }
+  .best { color:var(--leaf); font-weight:bold; }
+</style>
+</head>
+<body>
+<div class="top">
+  <a class="back" href="../">← まなびの森へもどる</a>
+  <h1>🔢 1から10まで じゅんばんにタッチ！</h1>
+  <div class="bar">
+    <span class="next">つぎは <b id="next">1</b></span>
+    <span class="time">⏱ <span id="time">0.0</span>びょう</span>
+  </div>
+</div>
+<div class="field" id="field">
+  <div class="overlay" id="overlay">
+    <p style="font-size:1.2rem"><b>1 → 2 → 3 …</b> と<br>じゅんばんに まるを タッチしよう！</p>
+    <p class="best" id="bestStart"></p>
+    <button class="btn" onclick="start()">スタート</button>
+  </div>
+</div>
+
+<script>
+const N = 10;
+const colors = ["#e9724c","#f2a93b","#4f9a5a","#3f7fbf","#9b6bcc","#e05a8a","#2fa8a0","#c98a2b","#5c7cfa","#d9534f"];
+const field = document.getElementById('field');
+const overlay = document.getElementById('overlay');
+let next = 1, t0 = 0, timer = null, playing = false;
+
+function getBest() { try { return parseFloat(localStorage.getItem('kazu-tap-best')) || null; } catch (e) { return null; } }
+function setBest(v) { try { localStorage.setItem('kazu-tap-best', v); } catch (e) {} }
+function showBest() {
+  const b = getBest();
+  document.getElementById('bestStart').textContent = b ? `じこベスト：${b.toFixed(1)}びょう` : '';
+}
+showBest();
+
+// まるが重ならないように、ばらばらの位置をきめる
+function layout() {
+  const W = field.clientWidth, H = field.clientHeight;
+  const size = Math.max(56, Math.min(84, Math.floor(Math.min(W, H) / 4.2)));
+  const pad = 8, pos = [];
+  for (let n = 0; n < N; n++) {
+    let p, tries = 0, gap = size + 10;
+    do {
+      p = { x: pad + Math.random() * (W - size - pad * 2), y: pad + Math.random() * (H - size - pad * 2) };
+      if (++tries % 300 === 0) gap -= 6; // 画面がせまいときは少しずつゆるめる
+    } while (pos.some(q => Math.hypot(q.x - p.x, q.y - p.y) < gap));
+    pos.push(p);
+  }
+  return { size, pos };
+}
+
+function start() {
+  field.querySelectorAll('.num').forEach(e => e.remove());
+  overlay.style.display = 'none';
+  const { size, pos } = layout();
+  const order = colors.slice().sort(() => Math.random() - .5);
+  pos.forEach((p, i) => {
+    const b = document.createElement('button');
+    b.className = 'num';
+    b.textContent = i + 1;
+    Object.assign(b.style, { left: p.x + 'px', top: p.y + 'px', width: size + 'px', height: size + 'px',
+      fontSize: size * 0.48 + 'px', background: order[i] });
+    b.addEventListener('pointerdown', ev => { ev.preventDefault(); tap(b, i + 1); });
+    field.appendChild(b);
+  });
+  next = 1; playing = true;
+  document.getElementById('next').textContent = next;
+  t0 = performance.now();
+  clearInterval(timer);
+  timer = setInterval(() => {
+    document.getElementById('time').textContent = ((performance.now() - t0) / 1000).toFixed(1);
+  }, 100);
+}
+
+function tap(el, n) {
+  if (!playing) return;
+  if (n !== next) {
+    el.classList.remove('miss'); void el.offsetWidth; el.classList.add('miss');
+    return;
+  }
+  el.classList.remove('miss');
+  el.classList.add('gone');
+  next++;
+  if (next > N) return finish();
+  document.getElementById('next').textContent = next;
+}
+
+function finish() {
+  playing = false;
+  clearInterval(timer);
+  const sec = (performance.now() - t0) / 1000;
+  document.getElementById('time').textContent = sec.toFixed(1);
+  document.getElementById('next').textContent = '🎉';
+  const best = getBest();
+  const isBest = !best || sec < best;
+  if (isBest) setBest(sec.toFixed(1));
+  const msg = sec < 8 ? 'はやい！すごい！' : sec < 15 ? 'よくできました！' : 'さいごまで できたね！';
+  setTimeout(() => {
+    overlay.innerHTML = `<p style="font-size:1.3rem">クリア！ ${msg}</p>
+      <p class="big">${sec.toFixed(1)}びょう</p>
+      <p class="best">${isBest ? '🏆 じこベスト こうしん！' : `じこベスト：${best.toFixed(1)}びょう`}</p>
+      <button class="btn" onclick="start()">もういちど</button>`;
+    overlay.style.display = 'flex';
+  }, 350);
+}
+</script>
+</body>
+</html>
