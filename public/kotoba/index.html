@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>ことばを つくろう（小1国語）｜まなびの森</title>
+<meta name="description" content="ばらばらの ひらがなを ならべて、えの ことばを つくろう！ ずかんあつめも できるよ。">
+<meta property="og:title" content="ことばを つくろう（小1国語）">
+<meta property="og:description" content="ばらばらの ひらがなを ならべて、えの ことばを つくろう！">
+<meta property="og:type" content="article">
+<meta property="og:image" content="ogp.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root { --bg:#fdf8ee; --ink:#2f3a2f; --leaf:#4f9a5a; --sub:#7a8577; --accent:#e9724c; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; font-family:"Hiragino Maru Gothic ProN","M PLUS Rounded 1c","Noto Sans JP",sans-serif; background:var(--bg); color:var(--ink); user-select:none; -webkit-user-select:none; }
+  .wrap { max-width:560px; margin:0 auto; padding:12px 16px 32px; }
+  .back { color:var(--leaf); text-decoration:none; font-weight:bold; background:none; border:none; font:inherit; font-weight:bold; padding:0; cursor:pointer; }
+  h1 { color:var(--leaf); margin:8px 0 4px; font-size:1.4rem; }
+  .lead { color:var(--sub); margin:0 0 16px; line-height:1.6; }
+  .levels { display:flex; flex-direction:column; gap:12px; }
+  .level { display:flex; align-items:center; gap:14px; text-align:left; border:none; background:#fff; border-radius:18px; padding:16px; font:inherit; color:inherit; cursor:pointer; box-shadow:0 4px 0 #e6dcc6; }
+  .level:active { transform:translateY(2px); box-shadow:0 2px 0 #e6dcc6; }
+  .level .ic { font-size:2.2rem; }
+  .level b { font-size:1.25rem; display:block; }
+  .level small { color:var(--sub); }
+  .zukan-btn { margin-top:16px; width:100%; border:2px solid var(--leaf); background:#fff; color:var(--leaf); font:inherit; font-weight:bold; font-size:1.1rem; border-radius:999px; padding:10px; cursor:pointer; }
+  .bar { display:flex; justify-content:space-between; font-weight:bold; margin:10px 0; }
+  .card { background:#fff; border-radius:20px; padding:16px; box-shadow:0 4px 0 #e6dcc6; text-align:center; }
+  .pic { font-size:5.5rem; line-height:1.1; cursor:pointer; display:inline-block; }
+  .pic.pop { animation:pop .5s; }
+  .slots { display:flex; justify-content:center; gap:8px; margin:14px 0 4px; flex-wrap:wrap; }
+  .slot { width:64px; height:64px; border:3px dashed #d9cdb3; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:2.2rem; font-weight:bold; cursor:pointer; background:#fdfbf6; }
+  .slot.filled { border-style:solid; border-color:var(--accent); background:#fff3ee; }
+  .slot.fixed { border-color:var(--leaf); background:#eef8ef; cursor:default; }
+  .slots.ok .slot { border-color:var(--leaf); background:#dff2e1; }
+  .slots.shake { animation:shake .35s; }
+  .tiles { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin:18px 0 6px; min-height:72px; }
+  .tile { width:64px; height:64px; border:none; border-radius:14px; font:inherit; font-size:2.2rem; font-weight:bold; color:#fff; cursor:pointer; box-shadow:0 4px 0 rgba(0,0,0,.2); }
+  .tile:active { transform:translateY(2px); }
+  .tile.used { visibility:hidden; }
+  .msg { min-height:2.8em; font-weight:bold; font-size:1.15rem; margin:10px 0 0; line-height:1.4; }
+  .msg.ng { color:var(--accent); }
+  .tools { display:flex; justify-content:center; gap:10px; margin-top:12px; }
+  .small { border:2px solid var(--sub); background:#fff; color:var(--sub); font:inherit; font-weight:bold; border-radius:999px; padding:6px 14px; cursor:pointer; }
+  .btn { border:none; background:var(--accent); color:#fff; font:inherit; font-weight:bold; font-size:1.2rem; padding:12px 30px; border-radius:999px; cursor:pointer; box-shadow:0 4px 0 #b9532f; }
+  .center { text-align:center; margin-top:16px; }
+  .backlink { display:inline-block; margin-top:18px; color:var(--leaf); font-weight:bold; text-decoration:none; border-bottom:2px solid var(--leaf); }
+  .zukan { display:grid; grid-template-columns:repeat(auto-fill, minmax(84px, 1fr)); gap:8px; }
+  .z { background:#fff; border-radius:14px; padding:8px 4px; text-align:center; box-shadow:0 3px 0 #e6dcc6; cursor:pointer; border:none; font:inherit; color:inherit; }
+  .z .e { font-size:2.2rem; display:block; }
+  .z.locked { opacity:.45; cursor:default; }
+  .z.locked .e { filter:brightness(0); opacity:.25; }
+  @keyframes shake { 25% { translate:-8px 0; } 75% { translate:8px 0; } }
+  @keyframes pop { 40% { transform:scale(1.25) rotate(-6deg); } }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+const WORDS = {
+  2: [["いぬ","🐶"],["ねこ","🐱"],["うし","🐮"],["さる","🐵"],["くま","🐻"],["かめ","🐢"],["たこ","🐙"],["いか","🦑"],["かに","🦀"],["えび","🦐"],
+      ["へび","🐍"],["とら","🐯"],["ぶた","🐷"],["なし","🍐"],["ほし","⭐"],["つき","🌙"],["はな","🌸"],["やま","⛰️"],["うみ","🌊"],["あめ","☔"],
+      ["ゆき","❄️"],["ぱん","🍞"],["すし","🍣"],["ほん","📖"],["くつ","👟"],["かさ","🌂"],["かぎ","🔑"],["いす","🪑"]],
+  3: [["りんご","🍎"],["みかん","🍊"],["いちご","🍓"],["ばなな","🍌"],["すいか","🍉"],["ぶどう","🍇"],["れもん","🍋"],["たまご","🥚"],["うさぎ","🐰"],["きりん","🦒"],
+      ["かえる","🐸"],["さかな","🐟"],["くじら","🐳"],["いるか","🐬"],["ひよこ","🐤"],["ひつじ","🐑"],["ねずみ","🐭"],["きつね","🦊"],["こあら","🐨"],["ぱんだ","🐼"],
+      ["めがね","👓"],["てがみ","✉️"],["はさみ","✂️"],["たいこ","🥁"],["くるま","🚗"],["とけい","⏰"],["でんわ","📞"],["おばけ","👻"]],
+  4: [["ひこうき","✈️"],["らいおん","🦁"],["ぺんぎん","🐧"],["しまうま","🦓"],["おにぎり","🍙"],["にんじん","🥕"],["えんぴつ","✏️"],["ふうせん","🎈"],
+      ["てぶくろ","🧤"],["くつした","🧦"],["ひまわり","🌻"],["たんぽぽ","🌼"],["かぶとむし","🪲"],["ゆきだるま","⛄"]].filter(w => w[0].length === 4),
+};
+const LEVELS = [
+  { n:2, name:"やさしい", ic:"🌱", desc:"2もじの ことば" },
+  { n:3, name:"ふつう", ic:"🌷", desc:"3もじの ことば" },
+  { n:4, name:"むずかしい", ic:"🌳", desc:"4もじの ことば ＋ まぎらわしい もじ" },
+];
+const DECOY = "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわん";
+const COLORS = ["#e9724c","#f2a93b","#4f9a5a","#3f7fbf","#9b6bcc","#e05a8a","#2fa8a0"];
+const QN = 5;
+const app = document.getElementById('app');
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+function getZukan() { try { return JSON.parse(localStorage.getItem('kotoba-zukan') || '[]'); } catch (e) { return []; } }
+function addZukan(w) { try { const z = new Set(getZukan()); z.add(w); localStorage.setItem('kotoba-zukan', JSON.stringify([...z])); } catch (e) {} }
+
+// こえで よみあげる（つかえる きかいだけ）
+function say(text) {
+  try {
+    if (!('speechSynthesis' in window)) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ja-JP'; u.rate = 0.85;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+// ---------- メニュー ----------
+function showMenu() {
+  const total = Object.values(WORDS).flat().length;
+  app.innerHTML = `<a class="back" href="../">← まなびの森へもどる</a>
+    <h1>🧩 ことばを つくろう</h1>
+    <p class="lead">えを みて、ばらばらの ひらがなを ならべかえよう。<br>できた ことばは「ずかん」に あつまるよ！</p>
+    <div class="levels">${LEVELS.map((l, i) => `
+      <button class="level" onclick="startGame(${i})"><span class="ic">${l.ic}</span>
+        <span><b>${l.name}</b><small>${l.desc}</small></span></button>`).join('')}</div>
+    <button class="zukan-btn" onclick="showZukan()">📚 ことばずかん（${getZukan().length} / ${total}）</button>`;
+  window.scrollTo(0, 0);
+}
+
+// ---------- ゲーム ----------
+let lv, list, qi, score, word, pic, tiles, placed, fixedN, miss, busy;
+
+function startGame(i) {
+  lv = LEVELS[i];
+  // まだ ずかんに ない ことばを さきに だす
+  const z = getZukan();
+  const pool = shuffle(WORDS[lv.n]);
+  list = [...pool.filter(w => !z.includes(w[0])), ...pool.filter(w => z.includes(w[0]))].slice(0, QN);
+  list = shuffle(list);
+  qi = 0; score = 0;
+  showQ();
+}
+
+function showQ() {
+  if (qi >= QN) return showResult();
+  [word, pic] = list[qi];
+  const chars = [...word];
+  if (lv.n === 4) chars.push(DECOY[Math.floor(Math.random() * DECOY.length)]); // まぎらわしい もじを 1こ
+  let order;
+  do { order = shuffle(chars); } while (order.slice(0, word.length).join('') === word);
+  tiles = order.map((c, i) => ({ c, color: COLORS[i % COLORS.length], used:false }));
+  placed = Array(word.length).fill(null);
+  fixedN = 0; miss = 0; busy = false;
+  app.innerHTML = `<button class="back" onclick="showMenu()">← もどる</button>
+    <div class="bar"><span>${lv.ic} ${lv.name}</span><span>${qi + 1} / ${QN} もんめ</span></div>
+    <div class="card">
+      <div class="pic" id="pic" title="タッチすると こえが でるよ">${pic}</div>
+      <div class="slots" id="slots"></div>
+      <div class="tiles" id="tiles"></div>
+      <p class="msg" id="msg">えの ことばに なるように ならべよう</p>
+      <div class="tools"><button class="small" onclick="hint()">💡 ヒント</button></div>
+    </div>`;
+  document.getElementById('pic').onclick = () => { if (busy) say(word); };
+  render();
+}
+
+function render() {
+  document.getElementById('slots').innerHTML = placed.map((t, i) => {
+    const cls = i < fixedN ? 'slot filled fixed' : t !== null ? 'slot filled' : 'slot';
+    return `<div class="${cls}" onclick="unplace(${i})">${t !== null ? tiles[t].c : ''}</div>`;
+  }).join('');
+  document.getElementById('tiles').innerHTML = tiles.map((t, i) =>
+    `<button class="tile ${t.used ? 'used' : ''}" style="background:${t.color}" onclick="place(${i})">${t.c}</button>`).join('');
+}
+
+function place(i) {
+  if (busy || tiles[i].used) return;
+  const s = placed.indexOf(null);
+  if (s < 0) return;
+  placed[s] = i; tiles[i].used = true;
+  render();
+  if (!placed.includes(null)) check();
+}
+
+function unplace(s) {
+  if (busy || s < fixedN || placed[s] === null) return;
+  tiles[placed[s]].used = false; placed[s] = null;
+  // すきまを つめる
+  const rest = placed.slice(fixedN).filter(x => x !== null);
+  placed = [...placed.slice(0, fixedN), ...rest, ...Array(word.length - fixedN - rest.length).fill(null)];
+  render();
+}
+
+function setMsg(t, ng) { const m = document.getElementById('msg'); m.innerHTML = t; m.className = 'msg' + (ng ? ' ng' : ''); }
+
+function check() {
+  const made = placed.map(i => tiles[i].c).join('');
+  if (made === word) {
+    busy = true;
+    if (miss === 0 && fixedN === 0) score++;
+    addZukan(word);
+    document.getElementById('slots').classList.add('ok');
+    document.getElementById('pic').classList.add('pop');
+    setMsg(`⭕ せいかい！「${word}」<br><small style="color:var(--sub)">えを タッチすると もういちど きけるよ</small>`);
+    say(word);
+    setTimeout(() => { qi++; showQ(); }, 2200);
+    return;
+  }
+  miss++;
+  const s = document.getElementById('slots');
+  s.classList.remove('shake'); void s.offsetWidth; s.classList.add('shake');
+  setMsg(miss >= 2 ? 'おしい！ ヒントを つかってみよう 💡' : `「${made}」 じゃないみたい。もういちど！`, true);
+  busy = true;
+  setTimeout(() => { // まちがえた もじを もどす
+    for (let k = fixedN; k < placed.length; k++) if (placed[k] !== null) { tiles[placed[k]].used = false; placed[k] = null; }
+    busy = false; render();
+  }, 700);
+}
+
+// ヒント：まえから 1もじずつ こたえを おいてあげる
+function hint() {
+  if (busy || fixedN >= word.length - 1) return;
+  for (let k = fixedN; k < placed.length; k++) if (placed[k] !== null) { tiles[placed[k]].used = false; placed[k] = null; }
+  const c = word[fixedN];
+  const t = tiles.findIndex(x => !x.used && x.c === c);
+  placed[fixedN] = t; tiles[t].used = true; fixedN++;
+  miss = Math.max(miss, 1); // ヒントを つかったら ⭐は なし
+  setMsg(`さいしょの ${fixedN}もじは「${word.slice(0, fixedN)}」だよ`);
+  render();
+}
+
+function showResult() {
+  const msg = score === QN ? 'ぜんぶ ひとりで できたね！🎉' : score >= 3 ? 'よくできました！👏' : 'つぎも ちょうせんしよう！💪';
+  app.innerHTML = `<div class="card" style="margin-top:24px">
+      <p style="font-size:1.3rem;font-weight:bold">${msg}</p>
+      <p style="font-size:2.6rem;margin:8px 0">${list.map(w => w[1]).join('')}</p>
+      <p>ヒントなしで せいかい：<b style="color:var(--accent);font-size:1.4rem">${score} / ${QN}</b></p>
+      <p style="color:var(--sub)">${'⭐'.repeat(score)}</p>
+      <div class="center"><button class="btn" onclick="startGame(${LEVELS.indexOf(lv)})">もういちど</button></div>
+      <div class="center"><button class="zukan-btn" onclick="showZukan()">📚 ずかんを みる</button></div>
+      <a class="backlink" href="#" onclick="showMenu();return false">← レベルを えらぶ</a>
+    </div>`;
+  window.scrollTo(0, 0);
+}
+
+// ---------- ずかん ----------
+function showZukan() {
+  const z = getZukan();
+  const all = Object.values(WORDS).flat();
+  app.innerHTML = `<button class="back" onclick="showMenu()">← もどる</button>
+    <h1>📚 ことばずかん</h1>
+    <p class="lead">あつめた ことば：<b>${z.length} / ${all.length}</b>　タッチすると よみあげるよ</p>
+    <div class="zukan">${all.map(([w, e]) => z.includes(w)
+      ? `<button class="z" onclick="say('${w}')"><span class="e">${e}</span>${w}</button>`
+      : `<div class="z locked"><span class="e">${e}</span>？？</div>`).join('')}</div>`;
+  window.scrollTo(0, 0);
+}
+
+showMenu();
+</script>
+</body>
+</html>
