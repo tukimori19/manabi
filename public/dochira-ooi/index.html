@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>どっちが おおい？（小1算数）｜まなびの森</title>
+<meta name="description" content="どうぶつの かずを かぞえて、おおいほうを タッチしよう！">
+<meta property="og:title" content="どっちが おおい？（小1算数）">
+<meta property="og:description" content="どうぶつの かずを かぞえて、おおいほうを タッチしよう！">
+<meta property="og:type" content="article">
+<meta property="og:image" content="ogp.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root { --bg:#fdf8ee; --ink:#2f3a2f; --leaf:#4f9a5a; --sub:#7a8577; --accent:#e9724c; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; font-family:"Hiragino Maru Gothic ProN","M PLUS Rounded 1c","Noto Sans JP",sans-serif; background:var(--bg); color:var(--ink); user-select:none; -webkit-user-select:none; }
+  .wrap { max-width:720px; margin:0 auto; padding:12px 16px 24px; }
+  .back { color:var(--leaf); text-decoration:none; font-weight:bold; }
+  h1 { color:var(--leaf); margin:8px 0 4px; font-size:1.4rem; }
+  .bar { display:flex; justify-content:space-between; font-weight:bold; margin:8px 0 12px; }
+  .stars { letter-spacing:2px; }
+  .ask { text-align:center; font-size:1.3rem; font-weight:bold; margin:4px 0 12px; }
+  .groups { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; }
+  .group { position:relative; background:#fff; border:4px solid #e6dcc6; border-radius:20px; padding:14px 6px 40px; min-height:220px; min-width:0; cursor:pointer; box-shadow:0 4px 0 #e6dcc6; transition:transform .1s, border-color .2s; font:inherit; color:inherit; }
+  .group:active { transform:scale(.97); }
+  .group.ok { border-color:var(--leaf); background:#eef8ef; }
+  .group.ng { border-color:var(--accent); background:#fdeee8; animation:shake .3s; }
+  .group:disabled { cursor:default; }
+  .rows { display:flex; flex-direction:column; gap:6px; align-items:center; }
+  .row5 { display:grid; grid-template-columns:repeat(5, 1fr); gap:2px; width:100%; max-width:240px; }
+  .a { font-size:clamp(1.3rem, 6.2vw, 2.4rem); line-height:1.2; text-align:center; position:relative; animation:hop .35s ease-out both; }
+  .a i { position:absolute; top:-4px; right:0; font-style:normal; font-size:.75rem; font-weight:bold; background:var(--accent); color:#fff; border-radius:999px; min-width:1.4em; padding:0 3px; line-height:1.4; opacity:0; transition:opacity .15s; }
+  .a.n i { opacity:1; }
+  .count { position:absolute; left:0; right:0; bottom:8px; text-align:center; font-weight:bold; font-size:1.3rem; color:var(--accent); min-height:1.5em; }
+  .fb { text-align:center; font-weight:bold; font-size:1.3rem; min-height:1.6em; margin:14px 0 6px; }
+  .center { text-align:center; }
+  .btn { border:none; background:var(--accent); color:#fff; font:inherit; font-weight:bold; font-size:1.3rem; padding:12px 32px; border-radius:999px; cursor:pointer; box-shadow:0 4px 0 #b9532f; }
+  .result { background:#fff; border-radius:20px; padding:28px 16px; text-align:center; box-shadow:0 3px 0 #e6dcc6; }
+  .big { font-size:1.9rem; font-weight:bold; color:var(--accent); margin:8px 0; }
+  .backlink { display:inline-block; margin-top:20px; color:var(--leaf); font-weight:bold; font-size:1.1rem; text-decoration:none; border-bottom:2px solid var(--leaf); padding-bottom:2px; }
+  @keyframes hop { from { transform:translateY(8px) scale(.6); opacity:0; } to { transform:none; opacity:1; } }
+  @keyframes shake { 25% { translate:-6px 0; } 75% { translate:6px 0; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../">← まなびの森へもどる</a>
+  <h1>🐾 どっちが おおい？</h1>
+  <div id="game"></div>
+</div>
+
+<script>
+const ANIMALS = ["🐶","🐱","🐰","🐼","🐻","🐨","🐸","🐥","🐷","🐹","🐧","🦊","🐮","🐵","🐯","🦁"];
+const QN = 10;
+let qi = 0, score = 0, q = null, locked = false;
+const rnd = n => Math.floor(Math.random() * n);
+
+function makeQ() {
+  // はじめは差が大きく、だんだん差が小さくなる
+  const maxDiff = qi < 3 ? 5 : qi < 6 ? 3 : 1;
+  const minDiff = qi < 3 ? 3 : 1;
+  let a, b;
+  do { a = 1 + rnd(10); b = 1 + rnd(10); }
+  while (a === b || Math.abs(a - b) > maxDiff || Math.abs(a - b) < minDiff);
+  const pool = ANIMALS.slice().sort(() => Math.random() - .5);
+  return { n:[a, b], e:[pool[0], pool[1]] };
+}
+
+function groupHTML(side) {
+  const n = q.n[side], e = q.e[side];
+  let html = '<div class="rows">';
+  for (let r = 0; r < n; r += 5) {
+    html += '<div class="row5">';
+    for (let k = r; k < Math.min(n, r + 5); k++)
+      html += `<span class="a" style="animation-delay:${k * 40}ms">${e}<i>${k + 1}</i></span>`;
+    html += '</div>';
+  }
+  return html + `</div><div class="count" id="c${side}"></div>`;
+}
+
+function showQ() {
+  if (qi >= QN) return showResult();
+  q = makeQ(); locked = false;
+  const stars = '⭐'.repeat(score) + '☆'.repeat(qi - score);
+  document.getElementById('game').innerHTML = `
+    <div class="bar"><span>${qi + 1} / ${QN} もんめ</span><span class="stars">${stars}</span></div>
+    <p class="ask">${q.e[0]} と ${q.e[1]}、どっちが おおい？</p>
+    <div class="groups">
+      <button class="group" id="g0" onclick="answer(0)">${groupHTML(0)}</button>
+      <button class="group" id="g1" onclick="answer(1)">${groupHTML(1)}</button>
+    </div>
+    <p class="fb" id="fb"></p>`;
+}
+
+function answer(side) {
+  if (locked) return;
+  locked = true;
+  const right = q.n[0] > q.n[1] ? 0 : 1;
+  const ok = side === right;
+  if (ok) score++;
+  document.getElementById('g' + right).classList.add('ok');
+  if (!ok) document.getElementById('g' + side).classList.add('ng');
+  document.querySelectorAll('.group').forEach(g => g.disabled = true);
+  // いっしょに かぞえる：1こずつ番号をつける
+  [0, 1].forEach(s => {
+    const items = document.querySelectorAll(`#g${s} .a`);
+    items.forEach((el, i) => setTimeout(() => el.classList.add('n'), i * 120));
+    setTimeout(() => { document.getElementById('c' + s).textContent = `${q.n[s]}ひき`; }, items.length * 120);
+  });
+  const diff = Math.abs(q.n[0] - q.n[1]);
+  document.getElementById('fb').innerHTML = ok
+    ? `⭕ せいかい！ ${q.e[right]}が ${diff}ひき おおいね`
+    : `❌ ざんねん… ${q.e[right]}のほうが ${diff}ひき おおいよ`;
+  const wait = Math.max(q.n[0], q.n[1]) * 120 + 1400;
+  setTimeout(() => { qi++; showQ(); }, wait);
+}
+
+function showResult() {
+  const msg = score === QN ? 'ぜんぶ せいかい！ すごい！🎉' : score >= 7 ? 'よくできました！👏' : 'もういちど ちょうせんしよう！💪';
+  document.getElementById('game').innerHTML = `
+    <div class="result">
+      <p style="font-size:1.3rem">${msg}</p>
+      <p class="big">${QN}もん中 ${score}もん<br>せいかい</p>
+      <p class="stars" style="font-size:1.4rem">${'⭐'.repeat(score)}</p>
+      <button class="btn" onclick="qi=0;score=0;showQ()">もういちど</button><br>
+      <a class="backlink" href="../">← まなびの森へもどる</a>
+    </div>`;
+}
+showQ();
+</script>
+</body>
+</html>
