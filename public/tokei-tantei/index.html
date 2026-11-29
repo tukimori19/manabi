@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>とけいたんていの タイムトラベル（小1算数）｜まなびの森</title>
+<meta name="description" content="とけいの はりを まわして じかんを あわせよう！ タイムマシンで きょうりゅうじだいや みらいの まちへ ぼうけん。">
+<meta property="og:title" content="とけいたんていの タイムトラベル（小1算数）">
+<meta property="og:description" content="とけいの はりを まわして じかんを あわせよう！ タイムマシンで いろいろな じだいへ ぼうけん。">
+<meta property="og:type" content="article">
+<meta property="og:image" content="ogp.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root { --ink:#2f3a2f; --leaf:#4f9a5a; --sub:#7a8577; --accent:#e9724c; --navy:#2f3570; --gold:#f6c343; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; font-family:"Hiragino Maru Gothic ProN","M PLUS Rounded 1c","Noto Sans JP",sans-serif; background:#fdf8ee; color:var(--ink); user-select:none; -webkit-user-select:none; min-height:100vh; transition:background .6s; }
+  .wrap { max-width:560px; margin:0 auto; padding:12px 16px 28px; }
+  .back { color:var(--leaf); text-decoration:none; font-weight:bold; background:none; border:none; font:inherit; font-weight:bold; padding:0; cursor:pointer; }
+  h1 { color:var(--navy); margin:8px 0 6px; font-size:1.45rem; }
+  .story { background:#fff; border-radius:18px; padding:14px 16px; box-shadow:0 4px 0 #e6dcc6; line-height:1.8; display:flex; gap:12px; align-items:center; }
+  .story .face { font-size:3rem; }
+  .gems { display:flex; gap:6px; justify-content:center; margin:14px 0; font-size:1.6rem; }
+  .gems span.off { filter:grayscale(1) opacity(.3); }
+  .stages { display:flex; flex-direction:column; gap:10px; }
+  .stage { display:flex; align-items:center; gap:14px; border:none; border-radius:18px; padding:14px 16px; font:inherit; color:#fff; text-align:left; cursor:pointer; box-shadow:0 4px 0 #0002; }
+  .stage .ic { font-size:2.4rem; }
+  .stage b { display:block; font-size:1.15rem; }
+  .stage small { opacity:.9; }
+  .stage.locked { filter:grayscale(1) opacity(.5); cursor:default; }
+  .stage .done { margin-left:auto; font-size:1.5rem; }
+  /* プレイ */
+  .top { display:flex; justify-content:space-between; align-items:center; }
+  .energy { font-weight:bold; background:#fff; border-radius:999px; padding:4px 12px; box-shadow:0 2px 0 #0002; }
+  .energy i { font-style:normal; filter:grayscale(1) opacity(.3); }
+  .energy i.on { filter:none; }
+  .order { display:flex; align-items:center; gap:10px; margin:12px 0 8px; }
+  .order .face { font-size:2.6rem; }
+  .order .say { flex:1; background:#fff; border-radius:16px; padding:10px 14px; font-weight:bold; font-size:1.05rem; box-shadow:0 3px 0 #0002; position:relative; }
+  .order .say b { color:var(--accent); font-size:1.6rem; }
+  .clockbox { background:#ffffffd9; border-radius:24px; padding:10px; box-shadow:0 4px 0 #0002; }
+  svg.clock { display:block; width:100%; max-width:360px; margin:0 auto; touch-action:none; cursor:grab; }
+  .ctrls { display:flex; justify-content:center; align-items:center; gap:10px; margin-top:12px; }
+  .round { width:52px; height:52px; border-radius:50%; border:none; background:#fff; font:inherit; font-size:1.3rem; font-weight:bold; color:var(--navy); box-shadow:0 3px 0 #0002; cursor:pointer; }
+  .btn { border:none; background:var(--accent); color:#fff; font:inherit; font-weight:bold; font-size:1.2rem; padding:12px 30px; border-radius:999px; cursor:pointer; box-shadow:0 4px 0 #b9532f; }
+  .btn.sub { background:#fff; color:var(--navy); box-shadow:0 4px 0 #0002; }
+  .msg { text-align:center; font-weight:bold; min-height:2.8em; margin:10px 0 0; line-height:1.4; background:#ffffffcc; border-radius:12px; padding:6px; }
+  .msg.ng { color:var(--accent); }
+  .msg.ok { color:var(--leaf); }
+  .howto { text-align:center; color:var(--sub); font-size:.85rem; margin-top:6px; }
+  /* タイムトラベル */
+  .warp { position:fixed; inset:0; z-index:20; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#fff; font-weight:900; font-size:2rem; text-align:center;
+    background:radial-gradient(circle, #fff 0, #9b6bff 20%, #2f3570 60%, #0b0e2b 100%); overflow:hidden; animation:fadein .3s; }
+  .warp .ring { position:absolute; border:6px solid #ffffff66; border-radius:50%; animation:ring 1.2s linear infinite; }
+  .warp .ring:nth-child(2) { animation-delay:.4s; } .warp .ring:nth-child(3) { animation-delay:.8s; }
+  .warp .tm { font-size:4rem; animation:spin 1s linear infinite; z-index:1; }
+  @keyframes ring { from { width:20px; height:20px; opacity:1; } to { width:900px; height:900px; opacity:0; } }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  @keyframes fadein { from { opacity:0; } }
+  /* さがす */
+  .scene { position:relative; height:min(62vh, 460px); border-radius:24px; overflow:hidden; box-shadow:0 4px 0 #0002; margin-top:10px; }
+  .item { position:absolute; font-size:clamp(2.6rem, 11vw, 3.6rem); border:none; background:none; cursor:pointer; padding:0; transform:translate(-50%, -50%); transition:transform .2s; animation:bob 2.6s ease-in-out infinite; }
+  .item:active { transform:translate(-50%, -50%) scale(.9); }
+  .item.checked { opacity:.35; animation:none; }
+  .found { position:absolute; font-size:3.4rem; transform:translate(-50%, -50%); animation:gem 1s ease-out forwards; z-index:3; }
+  .bubble { position:absolute; transform:translate(-50%, -140%); background:#fff; border-radius:10px; padding:2px 8px; font-size:.85rem; font-weight:bold; white-space:nowrap; animation:fadeout 1.2s forwards; z-index:4; }
+  @keyframes bob { 50% { margin-top:-6px; } }
+  @keyframes gem { 0% { transform:translate(-50%, -50%) scale(.2); } 60% { transform:translate(-50%, -120%) scale(1.5) rotate(20deg); } 100% { transform:translate(-50%, -110%) scale(1.3); } }
+  @keyframes fadeout { 70% { opacity:1; } to { opacity:0; } }
+  .center { text-align:center; margin-top:14px; }
+  .backlink { display:inline-block; margin-top:16px; color:var(--leaf); font-weight:bold; text-decoration:none; border-bottom:2px solid var(--leaf); }
+  @keyframes shake { 25% { translate:-6px 0; } 75% { translate:6px 0; } }
+  .shake { animation:shake .3s; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+// ---------- ステージ ----------
+const STAGES = [
+  { name:"きょうりゅう じだい", ic:"🦕", level:"〇じ（ちょうど）", step:5, kind:"just",
+    bg:"linear-gradient(#ffe0a3, #ffc46b 55%, #a7d36b 55%, #7fb850)", color:"#e58a2b",
+    items:["🦕","🦖","🌋","🌴","🥚","🪨","🌿","🦴"], gem:"💎", gemName:"あかい かけら", gemColor:"#ff6b6b" },
+  { name:"おしろの じだい", ic:"🏯", level:"〇じはん（30ぷん）", step:5, kind:"half",
+    bg:"linear-gradient(#ffe4ec, #ffd1dc 55%, #e8d8b8 55%, #d9c49a)", color:"#d1557d",
+    items:["🏯","🎎","🍡","🏮","🌸","🎋","🍵","📜"], gem:"💎", gemName:"あおい かけら", gemColor:"#4aa3ff" },
+  { name:"うみの そこ", ic:"🐠", level:"5ふん きざみ", step:5, kind:"five",
+    bg:"linear-gradient(#7fd3f5, #2a8fc7 60%, #f1dca7 60%, #e3c98a)", color:"#2a8fc7",
+    items:["🐙","🐠","🪸","🐚","🦀","🐡","⚓","🐢"], gem:"💎", gemName:"みどりの かけら", gemColor:"#4fc46b" },
+  { name:"みらいの まち", ic:"🚀", level:"〇じ〇ふん（1ぷん きざみ）", step:1, kind:"any",
+    bg:"linear-gradient(#2b2f6e, #6b4fbf 60%, #3a3f8f 60%, #2a2e66)", color:"#6b4fbf",
+    items:["🚀","🤖","🛸","🏙️","🔋","🛰️","👽","💡"], gem:"💎", gemName:"きいろい かけら", gemColor:"#f6c343" },
+];
+const NEED = 3;   // 1ステージの もんだい かず
+const app = document.getElementById('app');
+const rnd = n => Math.floor(Math.random() * n);
+function getProg() { try { return JSON.parse(localStorage.getItem('tokei-tantei') || '[]'); } catch (e) { return []; } }
+function setProg(i) { try { const p = new Set(getProg()); p.add(i); localStorage.setItem('tokei-tantei', JSON.stringify([...p])); } catch (e) {} }
+
+// ふん・ぷん の よみかた
+function fun(m) { return [0, 1, 3, 4, 6, 8].includes(m % 10) ? 'ぷん' : 'ふん'; }
+function label(t) {
+  const h = Math.floor(t / 60) % 12 || 12, m = t % 60;
+  return m === 0 ? `${h}じ` : `${h}じ ${m}${fun(m)}`;
+}
+
+// ---------- タイトル ----------
+function showTitle() {
+  document.body.style.background = '#fdf8ee';
+  const done = getProg();
+  app.innerHTML = `<a class="back" href="../">← まなびの森へもどる</a>
+    <h1>🕵️ とけいたんていの タイムトラベル</h1>
+    <div class="story"><span class="face">🕵️</span><span>たいへん！ じかんの かけらが いろんな じだいに ちらばっちゃった！<br>とけいを ただしく あわせて <b>タイムマシン</b>を うごかし、かけらを あつめよう！</span></div>
+    <div class="gems">${STAGES.map((s, i) => `<span class="${done.includes(i) ? '' : 'off'}" style="filter:${done.includes(i) ? `drop-shadow(0 0 6px ${s.gemColor})` : ''}">💎</span>`).join('')}</div>
+    <div class="stages">${STAGES.map((s, i) => {
+      const open = i === 0 || done.includes(i - 1) || done.includes(i);
+      return `<button class="stage ${open ? '' : 'locked'}" style="background:${s.color}" ${open ? `onclick="startStage(${i})"` : ''}>
+        <span class="ic">${open ? s.ic : '🔒'}</span><span><b>${i + 1}. ${s.name}</b><small>${s.level}</small></span>
+        <span class="done">${done.includes(i) ? '💎' : ''}</span></button>`;
+    }).join('')}</div>
+    ${done.length === STAGES.length ? '<p class="center" style="font-weight:bold">🎉 ぜんぶの かけらを あつめた！ めいたんてい だね！</p>' : ''}`;
+  window.scrollTo(0, 0);
+}
+
+// ---------- とけい ----------
+let S, si, total, target, solved, misses, dragging;
+
+function makeTarget(kind) {
+  const h = 1 + rnd(12);
+  let m;
+  if (kind === 'just') m = 0;
+  else if (kind === 'half') m = 30;
+  else if (kind === 'five') { do { m = 5 * rnd(12); } while (m === 0 || m === 30); }
+  else { do { m = rnd(60); } while (m % 5 === 0); }
+  return (h % 12) * 60 + m;
+}
+
+function clockSVG() {
+  let s = `<svg class="clock" id="clock" viewBox="0 0 200 200">
+    <circle cx="100" cy="100" r="96" fill="#fff" stroke="${S.color}" stroke-width="7"/>`;
+  for (let k = 0; k < 60; k++) {
+    const a = k * 6 * Math.PI / 180, big = k % 5 === 0;
+    const r1 = big ? 80 : 85, r2 = 90;
+    s += `<line x1="${100 + r1 * Math.sin(a)}" y1="${100 - r1 * Math.cos(a)}" x2="${100 + r2 * Math.sin(a)}" y2="${100 - r2 * Math.cos(a)}" stroke="${big ? '#333' : '#aaa'}" stroke-width="${big ? 2.6 : 1.2}" stroke-linecap="round"/>`;
+  }
+  for (let n = 1; n <= 12; n++) {
+    const a = n * 30 * Math.PI / 180;
+    s += `<text x="${100 + 66 * Math.sin(a)}" y="${100 - 66 * Math.cos(a) + 7}" text-anchor="middle" font-size="19" font-weight="bold" fill="#2f3570">${n}</text>`;
+  }
+  s += `<g id="hourHand"><line x1="100" y1="108" x2="100" y2="52" stroke="#2f3570" stroke-width="9" stroke-linecap="round"/></g>
+    <g id="minHand"><line x1="100" y1="112" x2="100" y2="22" stroke="${S.color}" stroke-width="5.5" stroke-linecap="round"/>
+      <circle cx="100" cy="30" r="9" fill="${S.color}" opacity=".25"/></g>
+    <circle cx="100" cy="100" r="6" fill="#2f3570"/></svg>`;
+  return s;
+}
+
+function drawHands() {
+  const m = ((total % 60) + 60) % 60, h = ((total % 720) + 720) % 720;
+  document.getElementById('minHand').setAttribute('transform', `rotate(${m * 6} 100 100)`);
+  document.getElementById('hourHand').setAttribute('transform', `rotate(${h * 0.5} 100 100)`);
+}
+
+function setupDrag() {
+  const svg = document.getElementById('clock');
+  let lastAng = null;
+  const angOf = ev => {
+    const r = svg.getBoundingClientRect();
+    return Math.atan2(ev.clientX - (r.left + r.width / 2), -(ev.clientY - (r.top + r.height / 2))) * 180 / Math.PI;
+  };
+  svg.addEventListener('pointerdown', ev => { ev.preventDefault(); svg.setPointerCapture(ev.pointerId); dragging = true; lastAng = angOf(ev); svg.style.cursor = 'grabbing'; });
+  svg.addEventListener('pointermove', ev => {
+    if (!dragging) return;
+    const a = angOf(ev); let d = a - lastAng;
+    if (d > 180) d -= 360; if (d < -180) d += 360;
+    total += d / 6; lastAng = a; drawHands();
+  });
+  const up = () => { if (!dragging) return; dragging = false; svg.style.cursor = 'grab'; snap(); };
+  svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
+}
+
+function snap() { total = Math.round(total / S.step) * S.step; drawHands(); }
+function nudge(d) { total = Math.round(total / S.step) * S.step + d * S.step; drawHands(); }
+
+// ---------- ステージ ----------
+function startStage(i) {
+  si = i; S = STAGES[i]; solved = 0;
+  document.body.style.background = S.bg;
+  nextQ();
+}
+
+function nextQ() {
+  target = makeTarget(S.kind); misses = 0;
+  do { total = 5 * rnd(144); } while (Math.abs(total - target) < 30);
+  const intro = solved === 0 ? `${S.name}へ いくには…` : 'つぎは…';
+  app.innerHTML = `<div class="top"><button class="back" onclick="showTitle()" style="background:#fff;border-radius:999px;padding:4px 12px;box-shadow:0 2px 0 #0002">← ステージ</button>
+      <span class="energy">⚡ タイムマシン ${Array.from({ length:NEED }, (_, k) => `<i class="${k < solved ? 'on' : ''}">🔋</i>`).join('')}</span></div>
+    <div class="order"><span class="face">🕵️</span><div class="say">${intro}<br><b>${label(target)}</b> に あわせてね！</div></div>
+    <div class="clockbox">${clockSVG()}
+      <div class="ctrls"><button class="round" onclick="nudge(-1)">◀</button>
+        <button class="btn" onclick="check()">けってい！</button>
+        <button class="round" onclick="nudge(1)">▶</button></div>
+      <p class="howto">とけいを ゆびで ぐるっと まわすと はりが うごくよ</p></div>
+    <p class="msg" id="msg">ながい はりと みじかい はりを よく みてね</p>`;
+  drawHands(); setupDrag();
+}
+
+function setMsg(t, cls) { const m = document.getElementById('msg'); m.innerHTML = t; m.className = 'msg ' + (cls || ''); }
+
+function check() {
+  const now = ((total % 720) + 720) % 720;
+  if (now === target) {
+    solved++;
+    setMsg(`⭕ せいかい！ ${label(target)}！ タイムマシンに エネルギーが たまったよ`, 'ok');
+    document.querySelectorAll('.energy i')[solved - 1].classList.add('on');
+    setTimeout(() => solved >= NEED ? warp() : nextQ(), 1500);
+    return;
+  }
+  misses++;
+  const box = document.querySelector('.clockbox');
+  box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
+  const tm = target % 60, nm = now % 60;
+  const th = Math.floor(target / 60) % 12 || 12;
+  let hint;
+  if (nm !== tm) {
+    if (misses < 2) hint = 'ながい はり（ふん）を みてみよう';
+    else if (tm % 5 === 0) hint = `ながい はりは「${tm / 5 || 12}」を さすよ`;
+    else hint = `ながい はりは「${Math.floor(tm / 5) || 12}」から めもりを ${tm % 5}こ すすめた ところ`;
+  } else {
+    hint = misses >= 2 ? `みじかい はりは「${th}」の ところ${tm >= 30 ? `（${th} と ${th % 12 + 1} の あいだ）` : ''}だよ` : 'みじかい はり（じ）を みてみよう';
+  }
+  setMsg(`いまは ${label(now)}。${hint}`, 'ng');
+}
+
+// ---------- タイムトラベル ----------
+function warp() {
+  const w = document.createElement('div'); w.className = 'warp';
+  w.innerHTML = `<div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="tm">⏰</div><div style="z-index:1;margin-top:20px">タイムトラベル！<br><span style="font-size:1.3rem">${S.ic} ${S.name}へ</span></div>`;
+  document.body.appendChild(w);
+  setTimeout(() => { w.remove(); search(); }, 2200);
+}
+
+// ---------- かけらを さがす ----------
+function search() {
+  const pos = [[18, 22], [50, 16], [82, 24], [28, 50], [70, 48], [16, 80], [50, 74], [84, 78]];
+  const items = S.items.slice().sort(() => Math.random() - .5);
+  const gemAt = rnd(items.length);
+  app.innerHTML = `<div class="order" style="margin-top:4px"><span class="face">🕵️</span><div class="say">ついた！ ${S.name}だ！<br>どこかに <b style="font-size:1.1rem;color:${S.gemColor}">${S.gemName}</b> が かくれてるよ。タッチして さがそう！</div></div>
+    <div class="scene" id="scene" style="background:${S.bg}">${items.map((e, k) =>
+      `<button class="item" style="left:${pos[k][0]}%;top:${pos[k][1]}%;animation-delay:${k * .3}s" onclick="look(this, ${k === gemAt})">${e}</button>`).join('')}</div>
+    <p class="msg" id="msg">🔍 どこかな？</p>`;
+  window.scrollTo(0, 0);
+}
+
+const NOPE = ['ここには ない…', 'ちがったみたい', 'うーん、ないなあ', 'ざんねん！'];
+function look(el, hit) {
+  if (el.classList.contains('checked')) return;
+  const scene = document.getElementById('scene');
+  if (!hit) {
+    el.classList.add('checked');
+    const b = document.createElement('div'); b.className = 'bubble'; b.textContent = NOPE[rnd(NOPE.length)];
+    b.style.left = el.style.left; b.style.top = el.style.top; scene.appendChild(b); setTimeout(() => b.remove(), 1200);
+    return;
+  }
+  scene.querySelectorAll('.item').forEach(x => x.disabled = true);
+  const g = document.createElement('div'); g.className = 'found'; g.textContent = '💎';
+  g.style.left = el.style.left; g.style.top = el.style.top; g.style.filter = `drop-shadow(0 0 12px ${S.gemColor})`;
+  scene.appendChild(g);
+  setProg(si);
+  const last = si === STAGES.length - 1;
+  setMsg(`✨ ${S.gemName}を みつけた！`, 'ok');
+  setTimeout(() => {
+    document.getElementById('msg').insertAdjacentHTML('afterend', `<div class="center">
+      ${last ? '<p style="font-weight:bold;background:#fff;border-radius:12px;padding:8px">🎉 ぜんぶの かけらが そろった！<br>きみは めいたんてい だ！</p>'
+             : `<button class="btn" onclick="startStage(${si + 1})">つぎの じだいへ ${STAGES[si + 1].ic}</button>`}
+      <div><a class="backlink" href="#" onclick="showTitle();return false" style="background:#fff;padding:2px 8px;border-radius:8px">← ステージを えらぶ</a></div></div>`);
+  }, 1000);
+}
+
+showTitle();
+</script>
+</body>
+</html>
