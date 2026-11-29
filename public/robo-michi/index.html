@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>ろぼくんの みちづくり ぱずる（小1 ぷろぐらみんぐ）｜まなびの森</title>
+<meta name="description" content="やじるしの ぶろっくを ならべて、ろぼくんを ごーるまで つれていこう！ ほしや ほうせきも ひろえるかな？">
+<meta property="og:title" content="ろぼくんの みちづくり ぱずる">
+<meta property="og:description" content="やじるしの ぶろっくを ならべて、ろぼくんを ごーるまで つれていこう！">
+<meta property="og:type" content="article">
+<meta property="og:image" content="ogp.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root { --ink:#2f3a2f; --leaf:#4f9a5a; --sub:#7a8577; --accent:#e9724c; --navy:#2f3570;
+    --fw:#3f7fbf; --rt:#f08c2e; --lt:#4f9a5a; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; font-family:"Hiragino Maru Gothic ProN","M PLUS Rounded 1c","Noto Sans JP",sans-serif; background:#eef6f0; color:var(--ink); user-select:none; -webkit-user-select:none; }
+  .wrap { max-width:560px; margin:0 auto; padding:12px 14px 28px; }
+  .back { color:var(--leaf); text-decoration:none; font-weight:bold; background:none; border:none; font:inherit; font-weight:bold; padding:0; cursor:pointer; }
+  h1 { color:var(--navy); margin:8px 0 6px; font-size:1.4rem; }
+  .lead { color:var(--sub); line-height:1.7; margin:0 0 12px; }
+  .levels { display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; }
+  .lv { aspect-ratio:1; border:none; border-radius:16px; background:#fff; font:inherit; font-weight:bold; font-size:1.5rem; color:var(--navy); box-shadow:0 4px 0 #cfe0d4; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .lv small { font-size:.7rem; letter-spacing:-1px; }
+  .lv.locked { opacity:.4; cursor:default; }
+  .rules { background:#fff; border-radius:16px; padding:12px 14px; margin-top:16px; line-height:1.8; font-size:.95rem; box-shadow:0 3px 0 #cfe0d4; }
+  /* ぷれい */
+  .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
+  .tag { background:#fff; border-radius:999px; padding:4px 12px; font-weight:bold; box-shadow:0 2px 0 #cfe0d4; }
+  .goal-text { font-weight:bold; text-align:center; margin:6px 0 8px; }
+  .board { position:relative; margin:0 auto; background:#bfe3c6; border-radius:16px; padding:6px; box-shadow:0 4px 0 #9fc9a8; }
+  .grid { display:grid; gap:4px; }
+  .cell { aspect-ratio:1; background:#e9f7ea; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:clamp(1.3rem, 6.5vw, 2rem); }
+  .cell.rock { background:#9fb8a4; }
+  .cell.goal { background:#fff4c2; }
+  .cell.got { animation:got .5s; }
+  .robo { position:absolute; transition:left .38s ease, top .38s ease; pointer-events:none; z-index:2; }
+  .robo svg { width:100%; height:100%; transition:transform .3s ease; display:block; }
+  .robo.bump svg { animation:bump .4s; }
+  .robo.win svg { animation:hop .6s 2; }
+  .prog { margin-top:12px; background:#fff; border-radius:16px; padding:10px; min-height:74px; box-shadow:0 3px 0 #cfe0d4; }
+  .prog .head { display:flex; justify-content:space-between; font-weight:bold; font-size:.9rem; color:var(--sub); margin-bottom:6px; }
+  .slots { display:flex; flex-wrap:wrap; gap:6px; }
+  .blk { width:52px; height:52px; border-radius:12px; border:none; color:#fff; font:inherit; font-weight:bold; font-size:.72rem; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.1; cursor:pointer; box-shadow:0 3px 0 #0003; position:relative; }
+  .blk .ar { font-size:1.4rem; }
+  .blk.f { background:var(--fw); } .blk.r { background:var(--rt); } .blk.l { background:var(--lt); }
+  .blk.now { outline:4px solid #ffd43b; transform:scale(1.08); }
+  .blk.done { opacity:.45; }
+  .blk .n { position:absolute; top:-6px; left:-6px; background:var(--navy); color:#fff; font-size:.65rem; border-radius:999px; min-width:18px; height:18px; line-height:18px; }
+  .empty { color:var(--sub); font-size:.9rem; padding:12px 4px; }
+  .palette { display:flex; gap:10px; justify-content:center; margin-top:12px; }
+  .palette .blk { width:104px; height:70px; font-size:.85rem; white-space:nowrap; }
+  .palette .blk .ar { font-size:1.8rem; }
+  .actions { display:flex; gap:10px; justify-content:center; margin-top:12px; }
+  .btn { border:none; background:var(--accent); color:#fff; font:inherit; font-weight:bold; font-size:1.15rem; padding:12px 26px; border-radius:999px; cursor:pointer; box-shadow:0 4px 0 #b9532f; }
+  .btn.sub { background:#fff; color:var(--navy); box-shadow:0 4px 0 #cfe0d4; }
+  .btn:disabled { opacity:.5; cursor:default; }
+  .msg { text-align:center; font-weight:bold; min-height:2.6em; margin:10px 0 0; line-height:1.4; }
+  .msg.ng { color:var(--accent); }
+  .result { position:fixed; inset:0; background:#0006; display:flex; align-items:center; justify-content:center; z-index:10; padding:16px; }
+  .result .card { background:#fff; border-radius:22px; padding:22px 18px; text-align:center; max-width:360px; width:100%; animation:popin .3s; }
+  .result .stars { font-size:2.6rem; letter-spacing:4px; margin:6px 0; }
+  .result .stars .off { filter:grayscale(1) opacity(.3); }
+  .result p { margin:6px 0; }
+  @keyframes got { 50% { transform:scale(1.3); background:#fff6b0; } }
+  @keyframes bump { 30% { translate:0 -6px; } 60% { translate:0 4px; } }
+  @keyframes hop { 50% { translate:0 -10px; } }
+  @keyframes popin { from { transform:scale(.7); opacity:0; } }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+// . みち  # いわ  S すたーと  G ごーる  * ほし  d ほうせき
+// dir: 0うえ 1みぎ 2した 3ひだり
+const LEVELS = [
+  { dir:0, map:["...", ".G.", ".*.", ".S."].map(r => r) },
+  { dir:0, map:[".....", ".S*G.", "....."] },
+  { dir:0, map:[".....", ".*dG.", "..#..", ".S...", "....."] },
+  { dir:0, map:[".....", ".Gd..", "..#*.", "...S.", "....."] },
+  { dir:1, map:[".....", "..#..", "..*dG", "#...#", "S*..#"] },
+  { dir:0, map:["Gd...", "##.#.", ".*.#.", ".#...", "S...."] },
+  { dir:0, map:["#.#..G", "#.#*##", "..d..#", "*.##..", ".#...#", "S..#.."] },
+  { dir:1, map:["S.*.#.", "###.##", "#..d..", ".#....", "..#.#*", "#....G"] },
+  { dir:3, map:["..G#..", "*##..#", ".#..#.", "d..#..", "##.#..", "#...*S"] },
+  { dir:0, map:["#.G.##", "#.*..#", "####.#", "*.d...", ".##.#.", "S..#.."] },
+];
+const DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];
+const CMD = {
+  f:{ name:"まえ", ar:"⬆", say:"まえに すすむ" },
+  r:{ name:"みぎ", ar:"↱", say:"みぎを むく" },
+  l:{ name:"ひだり", ar:"↰", say:"ひだりを むく" },
+};
+const app = document.getElementById('app');
+function getStars() { try { return JSON.parse(localStorage.getItem('robo-michi') || '{}'); } catch (e) { return {}; } }
+function setStars(i, n) { try { const s = getStars(); s[i] = Math.max(s[i] || 0, n); localStorage.setItem('robo-michi', JSON.stringify(s)); } catch (e) {} }
+
+function parse(lv) {
+  const rows = lv.map, H = rows.length, W = rows[0].length;
+  let start, goal; const items = [];
+  rows.forEach((r, y) => [...r].forEach((c, x) => {
+    if (c === 'S') start = { x, y };
+    if (c === 'G') goal = { x, y };
+    if (c === '*' || c === 'd') items.push({ x, y, k:c });
+  }));
+  return { rows, H, W, start, goal, items };
+}
+
+// いちばん すくない ぶろっくの かず（ぜんぶ ひろって ごーる）
+function bestLen(L, needAll) {
+  const idx = {}; L.items.forEach((it, i) => idx[it.x + ',' + it.y] = i);
+  const full = (1 << L.items.length) - 1;
+  const key = (x, y, d, m) => `${x},${y},${d},${m}`;
+  let q = [[L.start.x, L.start.y, LEVELS_CUR.dir, 0]], seen = new Set([key(...q[0])]), steps = 0;
+  while (q.length && steps < 60) {
+    const nq = [];
+    for (const [x, y, d, m] of q) {
+      if (x === L.goal.x && y === L.goal.y && (!needAll || m === full)) return steps;
+      const nexts = [[x, y, (d + 1) % 4, m], [x, y, (d + 3) % 4, m]];
+      const nx = x + DX[d], ny = y + DY[d];
+      if (nx >= 0 && ny >= 0 && nx < L.W && ny < L.H && L.rows[ny][nx] !== '#') {
+        const i = idx[nx + ',' + ny];
+        nexts.push([nx, ny, d, i === undefined ? m : m | (1 << i)]);
+      }
+      for (const s of nexts) { const k = key(...s); if (!seen.has(k)) { seen.add(k); nq.push(s); } }
+    }
+    q = nq; steps++;
+  }
+  return null;
+}
+
+// ---------- めにゅー ----------
+function showMenu() {
+  const st = getStars();
+  app.innerHTML = `<a class="back" href="../">← まなびの森へもどる</a>
+    <h1>🤖 ろぼくんの みちづくり ぱずる</h1>
+    <p class="lead">やじるしの ぶろっくを じゅんばんに ならべて、ろぼくんを 🏁 まで つれていこう！</p>
+    <div class="levels">${LEVELS.map((_, i) => {
+      const open = i === 0 || st[i - 1] || st[i];
+      const s = st[i] || 0;
+      return `<button class="lv ${open ? '' : 'locked'}" ${open ? `onclick="startLevel(${i})"` : ''}>${open ? i + 1 : '🔒'}<small>${open ? '⭐'.repeat(s) + '・'.repeat(3 - s) : ''}</small></button>`;
+    }).join('')}</div>
+    <div class="rules">⭐ ごーる できたら ほし 1こ<br>⭐ ⭐ と 💎 を ぜんぶ ひろえたら もう 1こ<br>⭐ いちばん すくない ぶろっくで できたら もう 1こ</div>`;
+  window.scrollTo(0, 0);
+}
+
+// ---------- ぷれい ----------
+let LEVELS_CUR, L, li, prog, running, best, bestAll, robo;
+
+function startLevel(i) {
+  li = i; LEVELS_CUR = LEVELS[i]; L = parse(LEVELS_CUR);
+  best = bestLen(L, false); bestAll = bestLen(L, true);
+  prog = []; running = false;
+  render();
+}
+
+const ROBO_SVG = `<svg viewBox="0 0 100 100">
+  <rect x="22" y="30" width="56" height="50" rx="14" fill="#7cc4f2" stroke="#2f3570" stroke-width="4"/>
+  <rect x="32" y="42" width="36" height="22" rx="8" fill="#2f3570"/>
+  <circle cx="42" cy="53" r="5" fill="#7ff3ff"/><circle cx="58" cy="53" r="5" fill="#7ff3ff"/>
+  <path d="M34 24 L50 4 L66 24 z" fill="#ffd43b" stroke="#2f3570" stroke-width="3" stroke-linejoin="round"/>
+  <ellipse cx="30" cy="84" rx="8" ry="5" fill="#2f3570"/><ellipse cx="70" cy="84" rx="8" ry="5" fill="#2f3570"/>
+</svg>`;
+
+function render() {
+  const maxW = Math.min(window.innerWidth - 28, 420);
+  const nums = prog.map((c, k) => `<button class="blk ${c}" onclick="removeAt(${k})" id="b${k}"><span class="n">${k + 1}</span><span class="ar">${CMD[c].ar}</span>${CMD[c].name}</button>`).join('');
+  app.innerHTML = `<div class="top"><button class="back" onclick="showMenu()">← もどる</button>
+      <span class="tag">すてーじ ${li + 1}</span>
+      <span class="tag">⭐ <span id="got">0</span> / ${L.items.length}</span></div>
+    <p class="goal-text">🤖 を 🏁 へ！ ${L.items.length ? '⭐ と 💎 も ひろえるかな？' : ''}</p>
+    <div class="board" id="board" style="width:${maxW}px">
+      <div class="grid" style="grid-template-columns:repeat(${L.W}, 1fr)">${L.rows.map((r, y) => [...r].map((c, x) =>
+        `<div class="cell ${c === '#' ? 'rock' : c === 'G' ? 'goal' : ''}" id="c${x}_${y}">${{ '#':'🪨', G:'🏁', '*':'⭐', d:'💎' }[c] || ''}</div>`).join('')).join('')}</div>
+      <div class="robo" id="robo">${ROBO_SVG}</div>
+    </div>
+    <div class="prog"><div class="head"><span>🧩 めいれい（${prog.length}こ）</span><span>さいしょうは ${bestAll ?? best}こ</span></div>
+      <div class="slots">${nums || '<span class="empty">したの ぶろっくを たっぷして ならべよう。ならべた ぶろっくを たっぷすると けせるよ</span>'}</div></div>
+    <div class="palette">${Object.keys(CMD).map(k => `<button class="blk ${k}" onclick="add('${k}')"><span class="ar">${CMD[k].ar}</span>${CMD[k].say}</button>`).join('')}</div>
+    <div class="actions"><button class="btn sub" onclick="clearProg()">ぜんぶ けす</button>
+      <button class="btn" id="run" onclick="run()" ${prog.length ? '' : 'disabled'}>▶ うごかす</button></div>
+    <p class="msg" id="msg"></p>`;
+  placeRobo(L.start.x, L.start.y, LEVELS_CUR.dir, false);
+}
+
+function cellRect(x, y) {
+  const b = document.getElementById('board').getBoundingClientRect();
+  const c = document.getElementById(`c${x}_${y}`).getBoundingClientRect();
+  return { left:c.left - b.left, top:c.top - b.top, size:c.width };
+}
+let rot = 0;
+function placeRobo(x, y, d, anim, newRot) {
+  robo = document.getElementById('robo');
+  const r = cellRect(x, y);
+  if (!anim) { robo.style.transition = 'none'; rot = d * 90; }
+  else robo.style.transition = '';
+  if (newRot !== undefined) rot = newRot;
+  Object.assign(robo.style, { left:r.left + r.size * .06 + 'px', top:r.top + r.size * .06 + 'px', width:r.size * .88 + 'px', height:r.size * .88 + 'px' });
+  robo.querySelector('svg').style.transition = anim ? '' : 'none';
+  robo.querySelector('svg').style.transform = `rotate(${rot}deg)`;
+  if (!anim) { void robo.offsetWidth; robo.style.transition = ''; }
+}
+
+function add(c) { if (running || prog.length >= 30) return; prog.push(c); render(); }
+function removeAt(k) { if (running) return; prog.splice(k, 1); render(); }
+function clearProg() { if (running) return; prog = []; render(); }
+
+function setMsg(t, ng) { const m = document.getElementById('msg'); m.innerHTML = t; m.className = 'msg' + (ng ? ' ng' : ''); }
+
+async function run() {
+  if (running) return;
+  render();     // ばんめんを もとに もどす
+  running = true;
+  document.querySelectorAll('.actions button, .palette button').forEach(b => b.disabled = true);
+  let x = L.start.x, y = L.start.y, d = LEVELS_CUR.dir; rot = d * 90;
+  const got = new Set();
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  await wait(250);
+  for (let k = 0; k < prog.length; k++) {
+    const b = document.getElementById('b' + k); b.classList.add('now');
+    const c = prog[k];
+    if (c === 'r') { d = (d + 1) % 4; placeRobo(x, y, d, true, rot + 90); }
+    else if (c === 'l') { d = (d + 3) % 4; placeRobo(x, y, d, true, rot - 90); }
+    else {
+      const nx = x + DX[d], ny = y + DY[d];
+      if (nx < 0 || ny < 0 || nx >= L.W || ny >= L.H || L.rows[ny][nx] === '#') {
+        robo.classList.add('bump');
+        setMsg(`ごつん！ ${k + 1}ばんめで ${nx < 0 || ny < 0 || nx >= L.W || ny >= L.H ? 'そとに でちゃう' : 'いわに ぶつかった'}よ。ならべかたを かえてみよう`, true);
+        return end();
+      }
+      x = nx; y = ny; placeRobo(x, y, d, true);
+      const it = L.items.findIndex(i => i.x === x && i.y === y);
+      if (it >= 0 && !got.has(it)) {
+        got.add(it);
+        await wait(200);
+        const cell = document.getElementById(`c${x}_${y}`); cell.textContent = ''; cell.classList.add('got');
+        document.getElementById('got').textContent = got.size;
+      }
+    }
+    await wait(470);
+    b.classList.remove('now'); b.classList.add('done');
+    if (x === L.goal.x && y === L.goal.y) return win(got.size, k + 1);
+  }
+  setMsg('🏁 に とどかなかったよ。ぶろっくを たしたり かえたり してみよう', true);
+  end();
+}
+
+function end() {
+  running = false;
+  document.querySelectorAll('.actions button, .palette button').forEach(b => b.disabled = false);
+}
+
+function win(items, used) {
+  robo.classList.add('win');
+  const all = items === L.items.length;
+  const minimal = all && used <= (bestAll ?? best);
+  const stars = 1 + (all ? 1 : 0) + (minimal ? 1 : 0);
+  const score = 100 + items * 50 + (minimal ? 100 : 0);
+  setStars(li, stars);
+  setTimeout(() => {
+    const r = document.createElement('div'); r.className = 'result';
+    const next = li + 1 < LEVELS.length;
+    r.innerHTML = `<div class="card">
+      <p style="font-size:1.5rem;font-weight:bold">🎉 ごーる！</p>
+      <div class="stars">${[0, 1, 2].map(k => `<span class="${k < stars ? '' : 'off'}">⭐</span>`).join('')}</div>
+      <p>ひろった かず：${items} / ${L.items.length}　${all && L.items.length ? '✨ ぜんぶ ひろえた！' : ''}</p>
+      <p>つかった ぶろっく：${used}こ　${minimal ? '👏 さいしょう！' : `（さいしょうは ${bestAll ?? best}こ）`}</p>
+      <p>とくてん：<b style="font-size:1.4rem;color:var(--accent)">${score}</b></p>
+      ${next ? `<button class="btn" onclick="startLevel(${li + 1})">つぎの すてーじ ▶</button><br>` : '<p style="font-weight:bold">🏆 ぜんぶの すてーじ くりあ！</p>'}
+      <button class="btn sub" style="margin-top:10px" onclick="startLevel(${li})">もういちど</button>
+      <button class="btn sub" style="margin-top:10px" onclick="showMenu()">すてーじ いちらん</button></div>`;
+    document.body.appendChild(r);
+    r.addEventListener('click', e => { if (e.target.tagName === 'BUTTON') r.remove(); });
+    end();
+  }, 900);
+}
+
+window.addEventListener('resize', () => { if (L && !running && document.getElementById('board')) render(); });
+showMenu();
+</script>
+</body>
+</html>
