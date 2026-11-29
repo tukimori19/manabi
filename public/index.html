@@ -36,6 +36,15 @@
   .tag.subj { background:#fff1d6; color:#b07a12; }
   .card h2 { margin:4px 0; font-size:1.2rem; }
   .card p { margin:0; color:var(--sub); font-size:.9rem; line-height:1.6; }
+  .subjects { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; padding:0 16px 8px; }
+  .subjects button { border:2px solid var(--c); background:#fff; color:var(--c); border-radius:999px; padding:6px 14px; font:inherit; font-weight:bold; cursor:pointer; }
+  .subjects button.on { background:var(--c); color:#fff; }
+  .row-label { text-align:center; color:var(--sub); font-size:.8rem; margin:4px 0 6px; }
+  .subj-block { margin:0 0 18px; }
+  .subj-block h3 { display:flex; align-items:center; gap:8px; margin:0 0 10px; font-size:1.05rem; color:var(--c); }
+  .subj-block h3 .n { font-size:.8rem; background:var(--c); color:#fff; border-radius:999px; padding:1px 8px; }
+  .subj-block h3::after { content:""; flex:1; height:2px; background:var(--c); opacity:.25; }
+  a.card { border-top:6px solid var(--c); }
   footer { text-align:center; color:var(--sub); font-size:.8rem; padding:24px; }
 </style>
 </head>
@@ -44,6 +53,9 @@
   <h1>🌳 まなびの森</h1>
   <p>さわって、うごかして、わかる。</p>
 </header>
+<p class="row-label">きょうか</p>
+<div class="subjects" id="subjects"></div>
+<p class="row-label">がくねん</p>
 <div class="filters" id="filters"></div>
 <main id="list"></main>
 <footer>© まなびの森</footer>
@@ -68,18 +80,50 @@ const items = [
     desc:"あめをお皿に分けて、わり算のしくみを目で見てたしかめよう。さいごにクイズも！" },
 ];
 const grades = ["小1","小2","小3","小4","小5","小6","中1","中2","中3"];
-document.getElementById("filters").innerHTML = grades.map((g, i) =>
-  `<a href="#g${i}" class="${g.startsWith('中')?'jr':''}">${g}</a>`).join("");
-document.getElementById("list").innerHTML = grades.map((g, i) => {
-  const list = items.filter(it => it.grade === g);
-  const body = list.length
-    ? `<div class="grid">${list.map(it => `<a class="card" href="${it.path}">
-        <div class="emoji">${it.emoji}</div>
-        <div class="tags"><span class="tag subj">${it.subject}</span></div>
-        <h2>${it.title}</h2><p>${it.desc}</p></a>`).join("")}</div>`
-    : `<p class="empty">じゅんび中だよ。お楽しみに！</p>`;
-  return `<section class="grade ${g.startsWith('中')?'jr':''}" id="g${i}"><h2 class="gh">${g.replace('小','小学').replace('中','中学')}年生</h2>${body}</section>`;
-}).join("");
+// 教科の順番と色（新しい教科はここに足す）
+const SUBJECTS = [
+  { name:"国語", icon:"📕", c:"#d9534f" },
+  { name:"算数", icon:"📘", c:"#3f7fbf" },
+  { name:"数学", icon:"📘", c:"#3f7fbf" },
+  { name:"理科", icon:"🔬", c:"#2fa8a0" },
+  { name:"社会", icon:"🌏", c:"#b07a12" },
+  { name:"生活", icon:"🌱", c:"#4f9a5a" },
+  { name:"英語", icon:"🔤", c:"#9b6bcc" },
+  { name:"体育", icon:"🤸", c:"#e9724c" },
+  { name:"音楽", icon:"🎵", c:"#e05a8a" },
+  { name:"図工", icon:"🎨", c:"#c98a2b" },
+  { name:"プログラミング", icon:"🤖", c:"#5c6bc0" },
+];
+const subjOf = n => SUBJECTS.find(s => s.name === n) || { name:n, icon:"📗", c:"#7a8577" };
+const used = SUBJECTS.filter(s => items.some(it => it.subject === s.name));
+let current = "すべて";
+try { current = sessionStorage.getItem("subj") || "すべて"; } catch (e) {}
+
+function render() {
+  document.getElementById("subjects").innerHTML =
+    [{ name:"すべて", icon:"🌳", c:"#4f9a5a" }, ...used].map(s =>
+      `<button style="--c:${s.c}" class="${s.name === current ? 'on' : ''}" onclick="pick('${s.name}')">${s.icon} ${s.name}</button>`).join("");
+  const shown = grades.filter(g => current === "すべて" || items.some(it => it.grade === g && it.subject === current));
+  document.getElementById("filters").innerHTML = shown.map(g =>
+    `<a href="#g${grades.indexOf(g)}" class="${g.startsWith('中') ? 'jr' : ''}">${g}</a>`).join("");
+  document.getElementById("list").innerHTML = shown.map(g => {
+    const inGrade = items.filter(it => it.grade === g && (current === "すべて" || it.subject === current));
+    const groups = SUBJECTS.concat(items.filter(it => !SUBJECTS.some(s => s.name === it.subject)).map(it => subjOf(it.subject)))
+      .filter((s, k, arr) => arr.findIndex(x => x.name === s.name) === k)
+      .map(s => ({ s, list: inGrade.filter(it => it.subject === s.name) }))
+      .filter(x => x.list.length);
+    const body = groups.length
+      ? groups.map(({ s, list }) => `<div class="subj-block" style="--c:${s.c}">
+          <h3>${s.icon} ${s.name}<span class="n">${list.length}</span></h3>
+          <div class="grid">${list.map(it => `<a class="card" style="--c:${s.c}" href="${it.path}">
+            <div class="emoji">${it.emoji}</div>
+            <h2>${it.title}</h2><p>${it.desc}</p></a>`).join("")}</div></div>`).join("")
+      : `<p class="empty">じゅんび中だよ。お楽しみに！</p>`;
+    return `<section class="grade ${g.startsWith('中') ? 'jr' : ''}" id="g${grades.indexOf(g)}"><h2 class="gh">${g.replace('小','小学').replace('中','中学')}年生</h2>${body}</section>`;
+  }).join("");
+}
+function pick(n) { current = n; try { sessionStorage.setItem("subj", n); } catch (e) {} render(); }
+render();
 </script>
 </body>
 </html>
