@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>九九スライム・合体バトル！（小2算数）｜まなびの森</title>
+<meta name="description" content="同じ数のスライムを指でかこんで合体！「3が8こで24」— かけ算のしくみを目で見て、モンスターをたおそう。">
+<meta property="og:title" content="九九スライム・合体バトル！（小2算数）">
+<meta property="og:description" content="同じ数のスライムを指でかこんで合体！ かけ算のしくみを目で見てモンスターをたおそう。">
+<meta property="og:type" content="article">
+<meta property="og:image" content="ogp.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root { --ink:#2f3a2f; --leaf:#4f9a5a; --sub:#7a8577; --accent:#e9724c; --navy:#2f3570; --gold:#f6c343; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; }
+  body { font-family:"Hiragino Maru Gothic ProN","M PLUS Rounded 1c","Noto Sans JP",sans-serif; background:#eaf6ff; color:var(--ink); user-select:none; -webkit-user-select:none; }
+  .wrap { max-width:560px; margin:0 auto; padding:12px 16px 28px; }
+  .back { color:var(--leaf); text-decoration:none; font-weight:bold; background:none; border:none; font:inherit; font-weight:bold; padding:0; cursor:pointer; }
+  h1 { color:var(--navy); margin:8px 0 6px; font-size:1.45rem; }
+  .box { background:#fff; border-radius:16px; padding:12px 14px; box-shadow:0 3px 0 #cfe3f2; line-height:1.75; margin-bottom:12px; font-size:.95rem; }
+  .box h2 { margin:0 0 6px; font-size:1.05rem; color:var(--navy); }
+  .opt { display:flex; gap:8px; flex-wrap:wrap; }
+  .opt button { flex:1; min-width:130px; border:2px solid var(--navy); background:#fff; color:var(--navy); border-radius:12px; padding:8px 10px; font:inherit; font-weight:bold; cursor:pointer; text-align:left; }
+  .opt button small { display:block; font-weight:normal; font-size:.78rem; color:var(--sub); }
+  .opt button.on { background:var(--navy); color:#fff; } .opt button.on small { color:#dfe3ff; }
+  .stages { display:flex; flex-direction:column; gap:8px; }
+  .stage { display:flex; align-items:center; gap:12px; border:none; border-radius:14px; background:#fff; padding:12px 14px; font:inherit; color:inherit; cursor:pointer; box-shadow:0 3px 0 #cfe3f2; text-align:left; }
+  .stage b { font-size:1.15rem; color:var(--navy); }
+  .stage .st { margin-left:auto; }
+  /* バトル */
+  .game { max-width:560px; margin:0 auto; height:100dvh; display:flex; flex-direction:column; }
+  .hud { display:flex; justify-content:space-between; align-items:center; padding:6px 10px; font-weight:bold; }
+  .enemy-area { position:relative; height:30%; min-height:170px; background:linear-gradient(#ffe8c8, #ffd39a); border-radius:0 0 22px 22px; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; padding-bottom:6px; }
+  .order { background:#fff; border-radius:14px; padding:4px 14px; font-weight:bold; font-size:1.05rem; box-shadow:0 3px 0 #0002; margin-bottom:4px; text-align:center; }
+  .order b { color:#d63031; font-size:1.7rem; }
+  .hpbar { display:flex; gap:4px; margin-bottom:4px; }
+  .hpbar i { width:26px; height:9px; border-radius:5px; background:#ff6b6b; } .hpbar i.off { background:#0002; }
+  .enemy { width:110px; height:96px; }
+  .enemy svg { width:100%; height:100%; animation:sway 2s ease-in-out infinite; }
+  .enemy.boss { width:150px; height:120px; }
+  .enemy.hit svg { animation:ehit .5s; }
+  .enemy.dead { animation:edead .6s forwards; }
+  .field { position:relative; flex:1; margin:8px; border-radius:20px; background:radial-gradient(#c9f0c4, #9ad690); overflow:hidden; touch-action:none; }
+  .zone { position:absolute; top:6px; font-size:.75rem; font-weight:bold; color:#fff; background:#0003; border-radius:999px; padding:1px 8px; }
+  .slime { position:absolute; width:44px; height:40px; transform:translate(-50%, -50%); pointer-events:none; transition:left .45s ease-in, top .45s ease-in, opacity .3s; }
+  .slime svg { width:100%; height:100%; overflow:visible; animation:bob 1.6s ease-in-out infinite; }
+  .slime.in svg { filter:drop-shadow(0 0 6px #fff) drop-shadow(0 0 4px #ffd43b); }
+  .slime.pop svg { animation:spawn .4s ease-out; }
+  svg.lasso { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+  .big { position:absolute; transform:translate(-50%, -50%); pointer-events:none; z-index:5; transition:top .45s cubic-bezier(.5,-0.4,.7,1); }
+  .big svg { width:100%; height:100%; }
+  .shout { position:absolute; left:50%; transform:translateX(-50%); font-size:2rem; font-weight:900; color:#fff; text-shadow:0 3px 0 #2f3570, 0 0 10px #2f3570; z-index:6; white-space:nowrap; animation:shout 1.2s forwards; pointer-events:none; }
+  .info { text-align:center; font-weight:bold; min-height:2.6em; padding:0 10px 8px; line-height:1.3; }
+  .info .ng { color:var(--accent); }
+  .info .live { color:var(--navy); font-size:1.2rem; }
+  .result { position:fixed; inset:0; background:#0006; display:flex; align-items:center; justify-content:center; z-index:10; padding:16px; }
+  .result .in { background:#fff; border-radius:22px; padding:22px 18px; text-align:center; max-width:340px; width:100%; }
+  .btn { border:none; background:var(--accent); color:#fff; font:inherit; font-weight:bold; font-size:1.15rem; padding:11px 28px; border-radius:999px; cursor:pointer; box-shadow:0 4px 0 #b9532f; margin-top:8px; }
+  .btn.sub { background:#fff; color:var(--navy); box-shadow:0 4px 0 #cfe3f2; }
+  @keyframes bob { 50% { transform:translateY(-3px) scaleY(.94); } }
+  @keyframes spawn { from { transform:scale(0); } }
+  @keyframes sway { 50% { transform:translateY(-4px) rotate(-3deg); } }
+  @keyframes ehit { 30% { transform:translateX(10px) scale(.9); filter:brightness(2.2); } 60% { transform:translateX(-8px); } }
+  @keyframes edead { to { transform:scale(.2) rotate(180deg); opacity:0; } }
+  @keyframes shout { 0% { transform:translateX(-50%) scale(.5); opacity:0; } 20% { transform:translateX(-50%) scale(1.15); opacity:1; } 80% { opacity:1; } to { opacity:0; } }
+  @keyframes shake { 25% { translate:-8px 0; } 75% { translate:8px 0; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const STAGES = [
+  { name:"2のだん・5のだん", kinds:[2, 5] },
+  { name:"3のだん・4のだん", kinds:[3, 4] },
+  { name:"6のだん・7のだん", kinds:[6, 7] },
+  { name:"8のだん・9のだん", kinds:[8, 9] },
+  { name:"ごちゃまぜ（2〜9）", kinds:null },
+];
+const SLIME_COLORS = { 2:"#7ed957", 3:"#4aa3ff", 4:"#ff9f43", 5:"#fd79a8", 6:"#a29bfe", 7:"#00cec9", 8:"#ffd32a", 9:"#e17055" };
+const ENEMIES = [
+  { name:"トゲボウ", c:"#8e44ad" }, { name:"ガイコツン", c:"#636e72" }, { name:"ドクキノコ", c:"#c0392b" },
+  { name:"カミナリン", c:"#f39c12" }, { name:"コオリス", c:"#3498db" }, { name:"モグラッチ", c:"#a0522d" },
+];
+const PER_KIND = 10, ENEMY_N = 5, BOSS_HP = 2;
+let easy = true;
+const app = document.getElementById('app');
+const rnd = n => Math.floor(Math.random() * n);
+function getProg() { try { return JSON.parse(localStorage.getItem('kuku-slime') || '{}'); } catch (e) { return {}; } }
+function setProg(i, s) { try { const p = getProg(); p[i] = Math.max(p[i] || 0, s); localStorage.setItem('kuku-slime', JSON.stringify(p)); } catch (e) {} }
+
+// ---------- おと ----------
+let ac = null;
+function beep(f, d, type = 'sine', v = .18, delay = 0, to) {
+  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
+    const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t);
+    if (to) o.frequency.exponentialRampToValueAtTime(to, t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d); } catch (e) {}
+}
+const SND = {
+  merge:() => { for (let k = 0; k < 5; k++) beep(300 + k * 120, .1, 'sine', .15, k * .06); },
+  hit:  () => { beep(180, .3, 'sawtooth', .2, 0, 60); beep(900, .15, 'square', .1, .05, 300); },
+  ng:   () => beep(200, .35, 'triangle', .2, 0, 120),
+  hurt: () => beep(120, .4, 'square', .15, 0, 60),
+  win:  () => [523, 659, 784, 1047].forEach((f, k) => beep(f, .3, 'triangle', .2, k * .12)),
+};
+
+function slimeSVG(n, col) {
+  const c = col || SLIME_COLORS[n] || '#f6c343';
+  return `<svg viewBox="0 0 60 54"><path d="M6 46 Q4 20 30 6 Q56 20 54 46 Q54 52 46 52 L14 52 Q6 52 6 46z" fill="${c}" stroke="#0003" stroke-width="2"/>
+    <ellipse cx="20" cy="18" rx="6" ry="3" fill="#fff8" transform="rotate(-30 20 18)"/>
+    <circle cx="22" cy="30" r="3" fill="#222"/><circle cx="38" cy="30" r="3" fill="#222"/>
+    <text x="30" y="47" text-anchor="middle" font-size="${n > 9 ? 13 : 16}" font-weight="900" fill="#fff" stroke="#0005" stroke-width="2.5" paint-order="stroke">${n}</text></svg>`;
+}
+function enemySVG(e) {
+  return `<svg viewBox="0 0 100 90"><path d="M24 30 L14 6 L38 24z M76 30 L86 6 L62 24z" fill="#fff3c4" stroke="#0004" stroke-width="2"/>
+    <ellipse cx="50" cy="52" rx="40" ry="34" fill="${e.c}"/><ellipse cx="50" cy="62" rx="24" ry="16" fill="#fff3"/>
+    <path d="M28 40 l12 6 M72 40 l-12 6" stroke="#222" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="36" cy="50" r="7" fill="#fff"/><circle cx="64" cy="50" r="7" fill="#fff"/><circle cx="37" cy="51" r="3.5" fill="#222"/><circle cx="63" cy="51" r="3.5" fill="#222"/>
+    <path d="M36 70 h28 l-4 6 l-4 -6 l-4 6 l-4 -6 l-4 6 l-4 -6z" fill="#fff" stroke="#222" stroke-width="2" stroke-linejoin="round"/></svg>`;
+}
+
+// ---------- メニュー ----------
+function showMenu() {
+  const pr = getProg();
+  app.innerHTML = `<div class="wrap"><a class="back" href="../">← まなびの森へもどる</a>
+    <h1>🟢 九九スライム・合体バトル！</h1>
+    <div class="box">おなじ数のスライムを、指で <b>ぐるっと かこもう</b>。<br>かこんだスライムが合体して、モンスターに体当たり！<br>
+      たとえば「3」のスライムを 8ひき かこむと <b>3×8＝24</b> のパワーになるよ。</div>
+    <div class="box"><h2>モード</h2><div class="opt">
+      <button class="${easy ? 'on' : ''}" onclick="easy=true;showMenu()">かんたん<small>「3×8 の こうげき」と しきが でる</small></button>
+      <button class="${easy ? '' : 'on'}" onclick="easy=false;showMenu()">ふつう<small>「こうげき力 24」だけ でる</small></button></div></div>
+    <div class="stages">${STAGES.map((s, i) => `<button class="stage" onclick="startStage(${i})">
+      <span style="display:flex;gap:2px">${(s.kinds || [2, 9]).map(k => `<span style="width:34px;height:30px;display:inline-block">${slimeSVG(k)}</span>`).join('')}</span>
+      <b>${s.name}</b><span class="st">${pr[i] ? '⭐'.repeat(pr[i]) : ''}</span></button>`).join('')}</div></div>`;
+}
+
+// ---------- バトル ----------
+let G = null;
+function startStage(i) {
+  const st = STAGES[i];
+  G = { si:i, st, hearts:3, beaten:0, slimes:[], uid:0, enemy:null, busy:false, kinds:null };
+  app.innerHTML = `<div class="game">
+    <div class="hud"><button class="back" onclick="showMenu()">← もどる</button><span id="prog"></span><span id="hearts"></span></div>
+    <div class="enemy-area" id="earea"></div>
+    <div class="field" id="field"><svg class="lasso" id="lasso"><path id="lpath" fill="#ffffff44" stroke="#fff" stroke-width="4" stroke-dasharray="8 6" stroke-linejoin="round"/></svg></div>
+    <div class="info" id="info"></div></div>`;
+  setupLasso();
+  nextEnemy();
+}
+
+function hud() {
+  document.getElementById('hearts').textContent = '❤️'.repeat(G.hearts) + '🤍'.repeat(3 - G.hearts);
+  document.getElementById('prog').textContent = G.beaten >= ENEMY_N ? '👑 ボス！' : `${G.beaten + 1} / ${ENEMY_N}たいめ`;
+}
+
+function pickKinds() {
+  if (G.st.kinds) return G.st.kinds;
+  const a = 2 + rnd(8); let b; do { b = 2 + rnd(8); } while (b === a); return [a, b];
+}
+
+function makeTarget() {
+  const k = G.kinds[rnd(2)], n = 2 + rnd(8);
+  return { k, n, v: k * n };
+}
+
+function nextEnemy() {
+  const boss = G.beaten >= ENEMY_N;
+  // ごちゃまぜは てきごとに スライムが かわる
+  if (!G.kinds || !G.st.kinds) { G.kinds = pickKinds(); resetSlimes(); }
+  const e = boss ? { name:"キングデーモン", c:"#2d3436" } : ENEMIES[rnd(ENEMIES.length)];
+  G.enemy = { e, boss, hp: boss ? BOSS_HP : 1, t: makeTarget() };
+  drawEnemy(); hud();
+  setInfo('おなじ数の スライムを ゆびで ぐるっと かこもう');
+}
+
+function drawEnemy() {
+  const E = G.enemy, t = E.t;
+  const other = G.kinds.find(k => k !== t.k && t.v % k === 0 && t.v / k <= 9 && t.v / k >= 2);
+  const order = easy
+    ? `<b>${t.k} × ${t.n}</b> の こうげきで たおせ！`
+    : `こうげき力 <b>${t.v}</b> で たおせ！`;
+  document.getElementById('earea').innerHTML = `
+    ${E.boss ? `<div class="hpbar">${Array.from({ length:BOSS_HP }, (_, k) => `<i class="${k < E.hp ? '' : 'off'}"></i>`).join('')}</div>` : ''}
+    <div class="order">${E.boss ? '👑 ' : ''}${E.e.name}：${order}${!easy && other ? '<br><small style="color:var(--sub)">（つくりかたは 2とおり あるよ）</small>' : ''}</div>
+    <div class="enemy ${E.boss ? 'boss' : ''}" id="enemy">${enemySVG(E.e)}</div>`;
+}
+
+// ---------- スライム ----------
+function resetSlimes() {
+  G.slimes.forEach(s => s.el.remove()); G.slimes = [];
+  const f = document.getElementById('field');
+  f.querySelectorAll('.zone').forEach(z => z.remove());
+  G.kinds.forEach((k, side) => {
+    const z = document.createElement('div'); z.className = 'zone'; z.style[side ? 'right' : 'left'] = '8px'; z.textContent = `${k}の スライム`; f.appendChild(z);
+    for (let i = 0; i < PER_KIND; i++) spawn(k, side);
+  });
+}
+function spawn(k, side) {
+  const f = document.getElementById('field'), W = f.clientWidth, H = f.clientHeight;
+  // ひだり・みぎに わかれて すむ（かこみやすいように）。ほかと かさならない ばしょを さがす
+  let x, y, tries = 0;
+  do {
+    x = (side ? W * .53 : W * .05) + Math.random() * W * .42;
+    y = 34 + Math.random() * (H - 60);
+    tries++;
+  } while (tries < 80 && G.slimes.some(s => Math.hypot(s.x - x, s.y - y) < 46));
+  const el = document.createElement('div'); el.className = 'slime pop';
+  el.style.left = x + 'px'; el.style.top = y + 'px'; el.innerHTML = slimeSVG(k);
+  el.querySelector('svg').style.animationDelay = (Math.random() * 1.5) + 's';
+  f.appendChild(el);
+  G.slimes.push({ id:G.uid++, k, side, x, y, el });
+}
+
+// ---------- かこむ ----------
+function inside(pt, poly) {
+  let c = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i], [xj, yj] = poly[j];
+    if ((yi > pt[1]) !== (yj > pt[1]) && pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi) c = !c;
+  }
+  return c;
+}
+function setupLasso() {
+  const f = document.getElementById('field'), path = document.getElementById('lpath');
+  let pts = null;
+  const P = ev => { const r = f.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; };
+  const sel = () => pts && pts.length > 4 ? G.slimes.filter(s => inside([s.x, s.y], pts)) : [];
+  f.addEventListener('pointerdown', ev => { if (G.busy) return; ev.preventDefault(); f.setPointerCapture(ev.pointerId); pts = [P(ev)]; });
+  f.addEventListener('pointermove', ev => {
+    if (!pts) return;
+    const p = P(ev), l = pts[pts.length - 1];
+    if (Math.hypot(p[0] - l[0], p[1] - l[1]) < 4) return;
+    pts.push(p); path.setAttribute('d', 'M' + pts.map(q => q.join(',')).join(' L') + ' Z');
+    const s = sel();
+    G.slimes.forEach(x => x.el.classList.toggle('in', s.includes(x)));
+    live(s);
+  });
+  const up = () => {
+    if (!pts) return;
+    const s = sel(); pts = null; path.setAttribute('d', '');
+    G.slimes.forEach(x => x.el.classList.remove('in'));
+    if (s.length) attack(s); else setInfo('スライムを かこんでね');
+  };
+  f.addEventListener('pointerup', up); f.addEventListener('pointercancel', up);
+}
+function live(s) {
+  if (!s.length) return setInfo('');
+  const kinds = [...new Set(s.map(x => x.k))];
+  setInfo(kinds.length > 1 ? '<span class="ng">ちがう数が まざってるよ</span>'
+    : `<span class="live">「${kinds[0]}」の スライムが ${s.length}ひき</span>`);
+}
+function setInfo(h) { document.getElementById('info').innerHTML = h; }
+
+// ---------- こうげき ----------
+function attack(s) {
+  const kinds = [...new Set(s.map(x => x.k))];
+  if (kinds.length > 1) { SND.ng(); return setInfo('<span class="ng">おなじ数の スライムだけを かこもう！</span>'); }
+  const k = kinds[0], n = s.length, v = k * n, t = G.enemy.t;
+  G.busy = true;
+  const f = document.getElementById('field');
+  // あつまる
+  const cx = s.reduce((a, x) => a + x.x, 0) / n, cy = s.reduce((a, x) => a + x.y, 0) / n;
+  s.forEach(x => { x.el.style.left = cx + 'px'; x.el.style.top = cy + 'px'; });
+  SND.merge();
+  setTimeout(() => {
+    s.forEach(x => x.el.remove());
+    G.slimes = G.slimes.filter(x => !s.includes(x));
+    const size = Math.min(150, 50 + n * 10);
+    const big = document.createElement('div'); big.className = 'big';
+    Object.assign(big.style, { left:cx + 'px', top:cy + 'px', width:size + 'px', height:size * .9 + 'px' });
+    big.innerHTML = slimeSVG(v, SLIME_COLORS[k]); f.appendChild(big);
+    const sh = document.createElement('div'); sh.className = 'shout'; sh.style.top = Math.max(10, cy - size) + 'px';
+    sh.textContent = `${k} × ${n} ＝ ${v}！`; f.appendChild(sh);
+    const ok = v === t.v;
+    setTimeout(() => {
+      big.style.top = (ok ? -120 : cy - 40) + 'px';
+      setTimeout(() => {
+        sh.remove();
+        if (ok) { big.remove(); hitEnemy(k, n); }
+        else { big.remove(); miss(k, n, v); }
+        // スライムを ほじゅう
+        const side = G.kinds.indexOf(k);
+        if (G.st.kinds || side >= 0) for (let i = G.slimes.filter(x => x.k === k).length; i < PER_KIND; i++) spawn(k, side);
+      }, 480);
+    }, 900);
+  }, 480);
+}
+
+function hitEnemy(k, n) {
+  SND.hit();
+  const en = document.getElementById('enemy'); en.classList.remove('hit'); void en.offsetWidth; en.classList.add('hit');
+  const E = G.enemy; E.hp--;
+  setInfo(`💥 ${k}が ${n}こで ${k * n}！ だいせいかい！`);
+  if (E.hp > 0) {
+    setTimeout(() => { E.t = makeTarget(); drawEnemy(); G.busy = false; setInfo('あと ひといき！ つぎの こうげき！'); }, 800);
+    return;
+  }
+  setTimeout(() => {
+    en.classList.add('dead');
+    setTimeout(() => {
+      if (E.boss) return finish(true);
+      G.beaten++; G.busy = false; nextEnemy();
+    }, 650);
+  }, 400);
+}
+
+function miss(k, n, v) {
+  SND.hurt();
+  G.hearts--;
+  const t = G.enemy.t;
+  document.getElementById('earea').animate([{ transform:'translateY(0)' }, { transform:'translateY(20px)' }, { transform:'none' }], { duration:300 });
+  document.getElementById('field').animate([{ translate:'-8px 0' }, { translate:'8px 0' }, { translate:'0 0' }], { duration:300 });
+  const need = G.kinds.map(kk => t.v % kk === 0 && t.v / kk <= 9 && t.v / kk >= 2 ? `${kk}×${t.v / kk}` : null).filter(Boolean);
+  setInfo(`<span class="ng">${v} では ${v < t.v ? 'たりない' : 'つよすぎる'}！ ${t.v} に するには ${easy ? `${t.k}×${t.n}` : need.join(' か ')} だよ</span>`);
+  hud();
+  if (G.hearts <= 0) return setTimeout(() => finish(false), 1200);
+  G.busy = false;
+}
+
+function finish(win) {
+  G.busy = true;
+  if (win) { SND.win(); setProg(G.si, G.hearts); }
+  const r = document.createElement('div'); r.className = 'result';
+  r.innerHTML = `<div class="in">
+    <p style="font-size:1.6rem;font-weight:bold">${win ? '🎉 ボスを たおした！' : 'やられちゃった…'}</p>
+    ${win ? `<p style="font-size:2rem;margin:4px 0">${'⭐'.repeat(G.hearts)}</p><p>のこりの ハート ${G.hearts}こ</p>` : `<p>${G.beaten}たい たおしたよ。九九を おもいだして もういちど！</p>`}
+    <button class="btn" onclick="this.closest('.result').remove();startStage(${G.si})">もういちど</button><br>
+    <button class="btn sub" onclick="this.closest('.result').remove();showMenu()">ステージを えらぶ</button></div>`;
+  document.body.appendChild(r);
+}
+
+showMenu();
+</script>
+</body>
+</html>
