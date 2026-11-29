@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>九九スライム・合体バトル！（小2算数）｜まなびの森</title>
-<meta name="description" content="同じ数のスライムを指でかこんで合体！「3が8こで24」— かけ算のしくみを目で見て、モンスターをたおそう。">
+<meta name="description" content="同じ数のスライムを指でなぞって合体！「3が8こで24」— かけ算のしくみを目で見て、モンスターをたおそう。">
 <meta property="og:title" content="九九スライム・合体バトル！（小2算数）">
-<meta property="og:description" content="同じ数のスライムを指でかこんで合体！ かけ算のしくみを目で見てモンスターをたおそう。">
+<meta property="og:description" content="同じ数のスライムを指でなぞって合体！ かけ算のしくみを目で見てモンスターをたおそう。">
 <meta property="og:type" content="article">
 <meta property="og:image" content="ogp.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -43,15 +43,20 @@
   .enemy.dead { animation:edead .6s forwards; }
   .field { position:relative; flex:1; margin:8px; border-radius:20px; background:radial-gradient(#c9f0c4, #9ad690); overflow:hidden; touch-action:none; }
   .zone { position:absolute; top:6px; font-size:.75rem; font-weight:bold; color:#fff; background:#0003; border-radius:999px; padding:1px 8px; }
-  .slime { position:absolute; width:44px; height:40px; transform:translate(-50%, -50%); pointer-events:none; transition:left .45s ease-in, top .45s ease-in, opacity .3s; }
+  .slime { position:absolute; width:50px; height:46px; transform:translate(-50%, -50%); pointer-events:none; transition:left .45s ease-in, top .45s ease-in, opacity .3s; }
   .slime svg { width:100%; height:100%; overflow:visible; animation:bob 1.6s ease-in-out infinite; }
-  .slime.in svg { filter:drop-shadow(0 0 6px #fff) drop-shadow(0 0 4px #ffd43b); }
+  .slime.in { transform:translate(-50%, -50%) scale(1.18); z-index:2; }
+  .slime.in::before { content:""; position:absolute; inset:-6px -4px -2px; border-radius:50%; border:4px solid #ffd43b; background:#fff7; box-shadow:0 0 10px #ffd43b; }
+  .slime.in svg { position:relative; }
   .slime.pop svg { animation:spawn .4s ease-out; }
   svg.lasso { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
   .big { position:absolute; transform:translate(-50%, -50%); pointer-events:none; z-index:5; transition:top .45s cubic-bezier(.5,-0.4,.7,1); }
   .big svg { width:100%; height:100%; }
   .shout { position:absolute; left:50%; transform:translateX(-50%); font-size:2rem; font-weight:900; color:#fff; text-shadow:0 3px 0 #2f3570, 0 0 10px #2f3570; z-index:6; white-space:nowrap; animation:shout 1.2s forwards; pointer-events:none; }
-  .info { text-align:center; font-weight:bold; min-height:2.6em; padding:0 10px 8px; line-height:1.3; }
+  .acts { display:flex; gap:10px; justify-content:center; padding:0 10px 10px; }
+  .acts .btn { margin-top:0; font-size:1.05rem; padding:9px 20px; }
+  .acts .btn:disabled { opacity:.45; }
+  .info { text-align:center; font-weight:bold; min-height:1.6em; padding:0 10px 6px; line-height:1.3; }
   .info .ng { color:var(--accent); }
   .info .live { color:var(--navy); font-size:1.2rem; }
   .result { position:fixed; inset:0; background:#0006; display:flex; align-items:center; justify-content:center; z-index:10; padding:16px; }
@@ -125,8 +130,8 @@ function showMenu() {
   const pr = getProg();
   app.innerHTML = `<div class="wrap"><a class="back" href="../">← まなびの森へもどる</a>
     <h1>🟢 九九スライム・合体バトル！</h1>
-    <div class="box">おなじ数のスライムを、指で <b>ぐるっと かこもう</b>。<br>かこんだスライムが合体して、モンスターに体当たり！<br>
-      たとえば「3」のスライムを 8ひき かこむと <b>3×8＝24</b> のパワーになるよ。</div>
+    <div class="box">おなじ数のスライムを、指で <b>なぞって</b> えらぼう（タップでも えらべるよ）。<br>「がったい！」で 合体して、モンスターに体当たり！<br>
+      たとえば「3」のスライムを 8ひき えらぶと <b>3×8＝24</b> のパワーになるよ。</div>
     <div class="box"><h2>モード</h2><div class="opt">
       <button class="${easy ? 'on' : ''}" onclick="easy=true;showMenu()">かんたん<small>「3×8 の こうげき」と しきが でる</small></button>
       <button class="${easy ? '' : 'on'}" onclick="easy=false;showMenu()">ふつう<small>「こうげき力 24」だけ でる</small></button></div></div>
@@ -144,7 +149,8 @@ function startStage(i) {
     <div class="hud"><button class="back" onclick="showMenu()">← もどる</button><span id="prog"></span><span id="hearts"></span></div>
     <div class="enemy-area" id="earea"></div>
     <div class="field" id="field"><svg class="lasso" id="lasso"><path id="lpath" fill="#ffffff44" stroke="#fff" stroke-width="4" stroke-dasharray="8 6" stroke-linejoin="round"/></svg></div>
-    <div class="info" id="info"></div></div>`;
+    <div class="info" id="info"></div>
+    <div class="acts"><button class="btn sub" onclick="clearPick()">やりなおし</button><button class="btn" id="go" onclick="goMerge()" disabled>がったい！</button></div></div>`;
   setupLasso();
   nextEnemy();
 }
@@ -171,7 +177,7 @@ function nextEnemy() {
   const e = boss ? { name:"キングデーモン", c:"#2d3436" } : ENEMIES[rnd(ENEMIES.length)];
   G.enemy = { e, boss, hp: boss ? BOSS_HP : 1, t: makeTarget() };
   drawEnemy(); hud();
-  setInfo('おなじ数の スライムを ゆびで ぐるっと かこもう');
+  picked = new Set(); live();
 }
 
 function drawEnemy() {
@@ -204,7 +210,7 @@ function spawn(k, side) {
     x = (side ? W * .53 : W * .05) + Math.random() * W * .42;
     y = 34 + Math.random() * (H - 60);
     tries++;
-  } while (tries < 80 && G.slimes.some(s => Math.hypot(s.x - x, s.y - y) < 46));
+  } while (tries < 80 && G.slimes.some(s => Math.hypot(s.x - x, s.y - y) < 52));
   const el = document.createElement('div'); el.className = 'slime pop';
   el.style.left = x + 'px'; el.style.top = y + 'px'; el.innerHTML = slimeSVG(k);
   el.querySelector('svg').style.animationDelay = (Math.random() * 1.5) + 's';
@@ -212,7 +218,7 @@ function spawn(k, side) {
   G.slimes.push({ id:G.uid++, k, side, x, y, el });
 }
 
-// ---------- かこむ ----------
+// ---------- えらぶ（なぞる・タップ・かこむ） ----------
 function inside(pt, poly) {
   let c = false;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
@@ -221,41 +227,59 @@ function inside(pt, poly) {
   }
   return c;
 }
+let picked = new Set();
 function setupLasso() {
   const f = document.getElementById('field'), path = document.getElementById('lpath');
-  let pts = null;
+  let pts = null, moved = false, startHit = null;
   const P = ev => { const r = f.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; };
-  const sel = () => pts && pts.length > 4 ? G.slimes.filter(s => inside([s.x, s.y], pts)) : [];
-  f.addEventListener('pointerdown', ev => { if (G.busy) return; ev.preventDefault(); f.setPointerCapture(ev.pointerId); pts = [P(ev)]; });
+  const near = p => G.slimes.find(s => Math.hypot(s.x - p[0], s.y - p[1]) < 24);
+  const add = s => {
+    if (!s || picked.has(s)) return;
+    const k = [...picked][0]?.k;
+    if (k !== undefined && s.k !== k) { setInfo(`<span class="ng">「${k}」の スライムだけ えらべるよ</span>`); return; }
+    picked.add(s); s.el.classList.add('in'); live();
+  };
+  f.addEventListener('pointerdown', ev => {
+    if (G.busy) return; ev.preventDefault(); f.setPointerCapture(ev.pointerId);
+    const p = P(ev); pts = [p]; moved = false; startHit = near(p);
+  });
   f.addEventListener('pointermove', ev => {
     if (!pts) return;
     const p = P(ev), l = pts[pts.length - 1];
     if (Math.hypot(p[0] - l[0], p[1] - l[1]) < 4) return;
-    pts.push(p); path.setAttribute('d', 'M' + pts.map(q => q.join(',')).join(' L') + ' Z');
-    const s = sel();
-    G.slimes.forEach(x => x.el.classList.toggle('in', s.includes(x)));
-    live(s);
+    moved = true; pts.push(p);
+    path.setAttribute('d', 'M' + pts.map(q => q.join(',')).join(' L'));
+    add(startHit); add(near(p));          // なぞった スライムを えらぶ
   });
   const up = () => {
     if (!pts) return;
-    const s = sel(); pts = null; path.setAttribute('d', '');
-    G.slimes.forEach(x => x.el.classList.remove('in'));
-    if (s.length) attack(s); else setInfo('スライムを かこんでね');
+    if (!moved) {                          // タップ：えらぶ／はずす
+      if (startHit) {
+        if (picked.has(startHit)) { picked.delete(startHit); startHit.el.classList.remove('in'); live(); }
+        else add(startHit);
+      }
+    } else if (pts.length > 8) {
+      const [a, z] = [pts[0], pts[pts.length - 1]];
+      if (Math.hypot(a[0] - z[0], a[1] - z[1]) < 70) G.slimes.filter(s => inside([s.x, s.y], pts)).forEach(add);   // ぐるっと かこんだ ときも OK
+    }
+    pts = null; path.setAttribute('d', '');
   };
   f.addEventListener('pointerup', up); f.addEventListener('pointercancel', up);
 }
-function live(s) {
-  if (!s.length) return setInfo('');
-  const kinds = [...new Set(s.map(x => x.k))];
-  setInfo(kinds.length > 1 ? '<span class="ng">ちがう数が まざってるよ</span>'
-    : `<span class="live">「${kinds[0]}」の スライムが ${s.length}ひき</span>`);
+function clearPick() { picked.forEach(s => s.el.classList.remove('in')); picked = new Set(); live(); }
+function live() {
+  const n = picked.size, btn = document.getElementById('go');
+  if (btn) { btn.disabled = !n; btn.textContent = n ? `がったい！（${n}ひき）` : 'がったい！'; }
+  if (!n) return setInfo('おなじ数の スライムを ゆびで なぞって えらぼう');
+  setInfo(`<span class="live">「${[...picked][0].k}」の スライムが ${n}ひき</span>`);
 }
+function goMerge() { if (G.busy || !picked.size) return; const s = [...picked]; picked = new Set(); attack(s); }
 function setInfo(h) { document.getElementById('info').innerHTML = h; }
 
 // ---------- こうげき ----------
 function attack(s) {
   const kinds = [...new Set(s.map(x => x.k))];
-  if (kinds.length > 1) { SND.ng(); return setInfo('<span class="ng">おなじ数の スライムだけを かこもう！</span>'); }
+  if (kinds.length > 1) { SND.ng(); return setInfo('<span class="ng">おなじ数の スライムだけを えらぼう！</span>'); }
   const k = kinds[0], n = s.length, v = k * n, t = G.enemy.t;
   G.busy = true;
   const f = document.getElementById('field');
@@ -293,7 +317,7 @@ function hitEnemy(k, n) {
   const E = G.enemy; E.hp--;
   setInfo(`💥 ${k}が ${n}こで ${k * n}！ だいせいかい！`);
   if (E.hp > 0) {
-    setTimeout(() => { E.t = makeTarget(); drawEnemy(); G.busy = false; setInfo('あと ひといき！ つぎの こうげき！'); }, 800);
+    setTimeout(() => { E.t = makeTarget(); drawEnemy(); G.busy = false; live(); }, 800);
     return;
   }
   setTimeout(() => {
@@ -315,7 +339,8 @@ function miss(k, n, v) {
   setInfo(`<span class="ng">${v} では ${v < t.v ? 'たりない' : 'つよすぎる'}！ ${t.v} に するには ${easy ? `${t.k}×${t.n}` : need.join(' か ')} だよ</span>`);
   hud();
   if (G.hearts <= 0) return setTimeout(() => finish(false), 1200);
-  G.busy = false;
+  G.busy = false; live();
+  setTimeout(() => { if (!picked.size && !G.busy) setInfo(document.getElementById('info').innerHTML); }, 0);
 }
 
 function finish(win) {
