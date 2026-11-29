@@ -41,7 +41,9 @@
   .slot .tile { position:static; width:100%; height:100%; cursor:default; }
   .slot .tile.go { animation:vanish .45s forwards; }
   .tray.full { animation:shake .4s; background:#b5493a; }
-  .tools { display:flex; gap:10px; justify-content:center; margin-top:14px; }
+  .tools { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:14px; }
+  .board.mix .tile { animation:mix .5s; }
+  @keyframes mix { 50% { transform:rotate(12deg) scale(.8); opacity:.4; } }
   .tbtn { border:none; background:#fff; color:var(--navy); font:inherit; font-weight:bold; padding:8px 16px; border-radius:999px; box-shadow:0 3px 0 #ddd3ee; cursor:pointer; }
   .tbtn:disabled { opacity:.4; cursor:default; }
   .msg { text-align:center; font-weight:bold; min-height:1.6em; margin:10px 0 0; }
@@ -73,6 +75,27 @@ const app = document.getElementById('app');
 const rnd = n => Math.floor(Math.random() * n);
 function getProg() { try { return JSON.parse(localStorage.getItem('juu-tile') || '{}'); } catch (e) { return {}; } }
 function setProg(i, s) { try { const p = getProg(); p[i] = Math.max(p[i] || 0, s); localStorage.setItem('juu-tile', JSON.stringify(p)); } catch (e) {} }
+
+// ---------- おと ----------
+let ac = null;
+function beep(freq, dur, type = 'sine', vol = .18, delay = 0, slideTo) {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === 'suspended') ac.resume();
+    const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur);
+  } catch (e) {}
+}
+const SND = {
+  tap:    () => beep(660, .09, 'triangle', .2, 0, 880),
+  match:  () => { beep(784, .14, 'sine', .22); beep(1047, .14, 'sine', .22, .1); beep(1319, .25, 'sine', .22, .2); },
+  shuffle:() => { for (let k = 0; k < 6; k++) beep(400 + k * 90, .07, 'square', .08, k * .05); },
+  full:   () => { beep(220, .25, 'sawtooth', .15); beep(165, .4, 'sawtooth', .15, .22); },
+  win:    () => [523, 659, 784, 1047, 1319].forEach((f, k) => beep(f, .3, 'triangle', .2, k * .12)),
+};
 
 // ---------- めにゅー ----------
 function showMenu() {
@@ -118,11 +141,28 @@ function deal(L) {
   return tiles;
 }
 
+function reshuffle() {
+  const board = G.tiles.filter(t => !t.gone && !t.inTray);
+  const sim = G.tiles.map(t => ({ ...t }));
+  const order = [];
+  while (order.length < board.length) {
+    const free = sim.filter(t => !t.gone && !t.inTray && isFree(t, sim));
+    const pick = free[rnd(free.length)];
+    pick.gone = true; order.push(pick.id);
+  }
+  let k = 0;
+  G.tray.forEach(tr => { G.tiles[order[k++]].v = 10 - tr.v; });   // トレイの かずと すぐ 10 に なる
+  for (; k < order.length; k += 2) {
+    const a = 1 + rnd(9);
+    G.tiles[order[k]].v = a; G.tiles[order[k + 1]].v = 10 - a;
+  }
+}
+
 // ---------- ぷれい ----------
 let G;
 function startLevel(i) {
   const L = LEVELS[i];
-  G = { li:i, L, tiles:deal(L), tray:[], hist:[], undo:1, hints:3, usedHelp:false, busy:false, t0:Date.now() };
+  G = { li:i, L, tiles:deal(L), tray:[], hist:[], undo:1, hints:3, shuffles:2, usedHelp:false, busy:false, t0:Date.now() };
   render();
 }
 
@@ -151,6 +191,7 @@ function render() {
       return `<div class="slot" style="width:${sw}px;height:${Math.round(sw * 1.15)}px">${t ? `<div class="tile" id="s${t.id}" style="color:${COLORS[t.v]}">${tileHTML(t, 54, 62)}</div>` : ''}</div>`;
     }).join('')}</div>
     <div class="tools"><button class="tbtn" onclick="undo()" ${G.undo && G.hist.length ? '' : 'disabled'}>↩ もどす（${G.undo}）</button>
+      <button class="tbtn" onclick="shuffle()" ${G.shuffles ? '' : 'disabled'}>🔀 シャッフル（${G.shuffles}）</button>
       <button class="tbtn" onclick="hint()" ${G.hints ? '' : 'disabled'}>💡 ヒント（${G.hints}）</button></div>
     <p class="msg" id="msg"></p>`;
 }
@@ -160,6 +201,7 @@ function take(id) {
   const t = G.tiles[id];
   if (t.gone || t.inTray || !isFree(t, G.tiles) || G.tray.length >= G.L.tray) return;
   t.inTray = true; G.tray.push(t); G.hist.push(id);
+  SND.tap();
   render();
   // 10に なる ペアを さがす
   const i = G.tray.length - 1;
@@ -170,6 +212,7 @@ function take(id) {
     document.getElementById('s' + a.id).classList.add('go');
     document.getElementById('s' + t.id).classList.add('go');
     pop(`${a.v} ＋ ${t.v} ＝ 10！`);
+    SND.match();
     setTimeout(() => {
       a.gone = true; t.gone = true;
       G.tray = G.tray.filter(o => o !== a && o !== t);
@@ -177,11 +220,13 @@ function take(id) {
       G.busy = false;
       render();
       if (G.tiles.every(o => o.gone)) win();
+      else stuckCheck();
     }, 450);
     return;
   }
+  stuckCheck();
   if (G.tray.length >= G.L.tray) {
-    G.busy = true;
+    G.busy = true; SND.full();
     document.getElementById('tray').classList.add('full');
     setTimeout(lose, 700);
   }
@@ -210,13 +255,27 @@ function hint() {
     for (const a of free) { const b = free.find(o => o !== a && o.v + a.v === 10); if (b) { target = a; msg = `${a.v} と ${b.v} で 10 に なるよ`; document.getElementById('t' + b.id)?.classList.add('hint'); break; } }
   }
   G.hints--; G.usedHelp = true;
-  const tb = document.querySelectorAll('.tbtn')[1]; tb.textContent = `💡 ヒント（${G.hints}）`; if (!G.hints) tb.disabled = true;
+  const tb = document.querySelectorAll('.tbtn')[2]; tb.textContent = `💡 ヒント（${G.hints}）`; if (!G.hints) tb.disabled = true;
   if (target) { document.getElementById('t' + target.id)?.classList.add('hint'); setMsg(msg); }
   else setMsg('いまは 10に なる くみあわせが ないよ。トレイに おいて つぎの タイルを だそう');
+}
+function stuckCheck() {
+  const free = G.tiles.filter(t => !t.gone && !t.inTray && isFree(t, G.tiles));
+  const ok = free.some(t => G.tray.some(o => o.v + t.v === 10) || free.some(b => b !== t && b.v + t.v === 10));
+  if (!ok && G.tray.length < G.L.tray) setMsg(G.shuffles ? '10に なる くみあわせが ないよ。こまったら 🔀シャッフル！' : '10に なる くみあわせが ないよ。トレイに おいて つぎを だそう');
+}
+function shuffle() {
+  if (G.busy || !G.shuffles) return;
+  G.shuffles--; G.usedHelp = true; G.hist = [];
+  reshuffle(); SND.shuffle();
+  render();
+  document.querySelector('.board').classList.add('mix');
+  setMsg('🔀 まぜたよ！ トレイの かずと 10に なる タイルが あるはず');
 }
 function setMsg(t) { const m = document.getElementById('msg'); if (m) m.textContent = t; }
 
 function win() {
+  SND.win();
   const sec = Math.round((Date.now() - G.t0) / 1000);
   const stars = G.usedHelp ? 2 : 3;
   setProg(G.li, stars);
