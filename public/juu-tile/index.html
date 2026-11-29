@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>10を つくろう！ タイルけし（小1算数）｜まなびの森</title>
+<meta name="description" content="かさなった タイルを えらんで、あわせて 10 に なると きえるよ。ぜんぶ けせるかな？">
+<meta property="og:title" content="10を つくろう！ タイルけし（小1算数）">
+<meta property="og:description" content="かさなった タイルを えらんで、あわせて 10 に なると きえるよ。">
+<meta property="og:type" content="article">
+<meta property="og:image" content="ogp.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root { --ink:#2f3a2f; --leaf:#4f9a5a; --sub:#7a8577; --accent:#e9724c; --navy:#2f3570; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; font-family:"Hiragino Maru Gothic ProN","M PLUS Rounded 1c","Noto Sans JP",sans-serif; background:#f3eefb; color:var(--ink); user-select:none; -webkit-user-select:none; }
+  .wrap { max-width:560px; margin:0 auto; padding:12px 12px 24px; }
+  .back { color:var(--leaf); text-decoration:none; font-weight:bold; background:none; border:none; font:inherit; font-weight:bold; padding:0; cursor:pointer; }
+  h1 { color:var(--navy); margin:8px 0 6px; font-size:1.45rem; }
+  .lead { color:var(--sub); line-height:1.7; margin:0 0 10px; }
+  .pairs { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin:8px 0 14px; }
+  .pairs span { background:#fff; border-radius:999px; padding:4px 10px; font-weight:bold; box-shadow:0 2px 0 #ddd3ee; }
+  .levels { display:grid; grid-template-columns:repeat(5, 1fr); gap:8px; }
+  .lv { aspect-ratio:1; border:none; border-radius:14px; background:#fff; font:inherit; font-weight:bold; font-size:1.4rem; color:var(--navy); box-shadow:0 4px 0 #ddd3ee; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .lv small { font-size:.65rem; }
+  .lv.locked { opacity:.4; cursor:default; }
+  /* ぷれい */
+  .top { display:flex; justify-content:space-between; align-items:center; }
+  .tag { background:#fff; border-radius:999px; padding:4px 12px; font-weight:bold; box-shadow:0 2px 0 #ddd3ee; }
+  .board { position:relative; margin:10px auto 0; }
+  .tile { position:absolute; border:none; padding:0; border-radius:10px; font-family:inherit; cursor:pointer;
+    background:#fffdf7; box-shadow:0 4px 0 #c9bba0, 0 5px 6px #0002; display:flex; flex-direction:column; align-items:center; justify-content:center; transition:filter .2s, transform .1s; }
+  .tile .num { font-weight:900; line-height:1; }
+  .tile .dots { display:grid; grid-template-columns:repeat(5, 1fr); gap:1px; margin-top:3px; }
+  .tile .dots i { width:5px; height:5px; border-radius:50%; background:currentColor; opacity:.75; }
+  .tile.blocked { filter:brightness(.62) saturate(.6); cursor:default; }
+  .tile:not(.blocked):active { transform:scale(.94); }
+  .tile.hint { animation:glow .8s infinite alternate; }
+  .tray { display:flex; gap:6px; justify-content:center; margin:16px auto 0; background:#7a5c3e; padding:8px; border-radius:16px; box-shadow:inset 0 3px 0 #0003; width:fit-content; }
+  .slot { width:54px; height:62px; border-radius:10px; background:#5f4630; display:flex; align-items:center; justify-content:center; }
+  .slot .tile { position:static; width:100%; height:100%; cursor:default; }
+  .slot .tile.go { animation:vanish .45s forwards; }
+  .tray.full { animation:shake .4s; background:#b5493a; }
+  .tools { display:flex; gap:10px; justify-content:center; margin-top:14px; }
+  .tbtn { border:none; background:#fff; color:var(--navy); font:inherit; font-weight:bold; padding:8px 16px; border-radius:999px; box-shadow:0 3px 0 #ddd3ee; cursor:pointer; }
+  .tbtn:disabled { opacity:.4; cursor:default; }
+  .msg { text-align:center; font-weight:bold; min-height:1.6em; margin:10px 0 0; }
+  .pop { position:fixed; left:50%; transform:translateX(-50%); font-size:2rem; font-weight:900; color:var(--accent); text-shadow:0 3px 0 #fff; pointer-events:none; z-index:9; animation:popup 1s forwards; white-space:nowrap; }
+  .result { position:fixed; inset:0; background:#0006; display:flex; align-items:center; justify-content:center; z-index:10; padding:16px; }
+  .result .in { background:#fff; border-radius:22px; padding:22px 18px; text-align:center; max-width:340px; width:100%; animation:popin .3s; }
+  .btn { border:none; background:var(--accent); color:#fff; font:inherit; font-weight:bold; font-size:1.15rem; padding:11px 28px; border-radius:999px; cursor:pointer; box-shadow:0 4px 0 #b9532f; margin-top:8px; }
+  .btn.sub { background:#fff; color:var(--navy); box-shadow:0 4px 0 #ddd3ee; }
+  @keyframes vanish { 50% { transform:scale(1.25); } to { transform:scale(0) rotate(20deg); opacity:0; } }
+  @keyframes popup { 0% { opacity:0; margin-top:10px; } 20% { opacity:1; margin-top:0; } 80% { opacity:1; } to { opacity:0; margin-top:-30px; } }
+  @keyframes glow { to { box-shadow:0 4px 0 #c9bba0, 0 0 0 4px #ffd43b, 0 0 16px #ffd43b; } }
+  @keyframes shake { 25% { translate:-6px 0; } 75% { translate:6px 0; } }
+  @keyframes popin { from { transform:scale(.7); opacity:0; } }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+// かさね方：[よこの まい数, たての まい数] を したの だんから
+const LEVELS = [
+  { layers:[[4, 3]],                         tray:5 },
+  { layers:[[4, 3], [3, 2]],                 tray:5 },
+  { layers:[[4, 4], [3, 3]],                 tray:5 },
+  { layers:[[5, 4], [4, 3], [3, 2]],         tray:6 },
+  { layers:[[6, 4], [5, 3], [4, 2], [3, 1]], tray:7 },
+];
+const COLORS = { 1:"#e05a8a", 2:"#e9724c", 3:"#d9a21b", 4:"#4f9a5a", 5:"#2fa8a0", 6:"#3f7fbf", 7:"#5c6bc0", 8:"#9b6bcc", 9:"#c0392b" };
+const app = document.getElementById('app');
+const rnd = n => Math.floor(Math.random() * n);
+function getProg() { try { return JSON.parse(localStorage.getItem('juu-tile') || '{}'); } catch (e) { return {}; } }
+function setProg(i, s) { try { const p = getProg(); p[i] = Math.max(p[i] || 0, s); localStorage.setItem('juu-tile', JSON.stringify(p)); } catch (e) {} }
+
+// ---------- めにゅー ----------
+function showMenu() {
+  const pr = getProg();
+  app.innerHTML = `<a class="back" href="../">← まなびの森へもどる</a>
+    <h1>🔟 10を つくろう！ タイルけし</h1>
+    <p class="lead">うえに なにも のっていない タイルを タッチすると、したの トレイに はいるよ。<br>トレイで <b>あわせて 10</b> に なる 2まいは きえる！ トレイが いっぱいに なったら まけ。ぜんぶ けせるかな？</p>
+    <div class="pairs"><span>1と9</span><span>2と8</span><span>3と7</span><span>4と6</span><span>5と5</span></div>
+    <div class="levels">${LEVELS.map((L, i) => {
+      const open = i === 0 || pr[i - 1] || pr[i];
+      const n = countTiles(L);
+      return `<button class="lv ${open ? '' : 'locked'}" ${open ? `onclick="startLevel(${i})"` : ''}>${open ? i + 1 : '🔒'}<small>${open ? (pr[i] ? '⭐'.repeat(pr[i]) : `${n}まい`) : ''}</small></button>`;
+    }).join('')}</div>`;
+}
+
+// ---------- ばんめん づくり ----------
+function layout(L) {
+  const pos = [];
+  L.layers.forEach(([c, r], z) => {
+    for (let y = 0; y < r; y++) for (let x = 0; x < c; x++) pos.push({ x: x * 2 + z, y: y * 2 + z, z });
+  });
+  if (pos.length % 2) pos.pop();          // 2まい ずつ けすので ぐうすうに
+  return pos;
+}
+function countTiles(L) { return layout(L).length; }
+const overlaps = (a, b) => Math.abs(a.x - b.x) < 2 && Math.abs(a.y - b.y) < 2;
+function isFree(t, tiles) { return !tiles.some(o => !o.gone && !o.inTray && o.z > t.z && overlaps(o, t)); }
+
+// かならず とける ように：うえから じゅんに とる じゅんばんを きめて、2まいずつ 10 に なる かずを わりあてる
+function deal(L) {
+  const tiles = layout(L).map((p, id) => ({ ...p, id, v:0, gone:false, inTray:false }));
+  const order = [];
+  const left = tiles.map(t => ({ ...t }));
+  while (order.length < tiles.length) {
+    const free = left.filter(t => !t.gone && isFree(t, left));
+    const pick = free[rnd(free.length)];
+    pick.gone = true; order.push(pick.id);
+  }
+  for (let k = 0; k < order.length; k += 2) {
+    const a = 1 + rnd(9);
+    tiles[order[k]].v = a; tiles[order[k + 1]].v = 10 - a;
+  }
+  return tiles;
+}
+
+// ---------- ぷれい ----------
+let G;
+function startLevel(i) {
+  const L = LEVELS[i];
+  G = { li:i, L, tiles:deal(L), tray:[], hist:[], undo:1, hints:3, usedHelp:false, busy:false, t0:Date.now() };
+  render();
+}
+
+function tileHTML(t, w, h, extra = '') {
+  const fs = Math.round(h * .42);
+  const dots = t.v <= 10 ? `<span class="dots">${'<i></i>'.repeat(t.v)}</span>` : '';
+  return `<span class="num" style="font-size:${fs}px">${t.v}</span>${dots}`;
+}
+
+function render() {
+  const maxX = Math.max(...G.tiles.map(t => t.x)) + 2, maxY = Math.max(...G.tiles.map(t => t.y)) + 2;
+  const W = Math.min(window.innerWidth - 24, 520);
+  const u = Math.min(W / maxX, 34);
+  const tw = u * 2 - 4, th = u * 2 - 4;
+  const left = G.tiles.filter(t => !t.gone && !t.inTray).length;
+  const sorted = G.tiles.filter(t => !t.gone && !t.inTray).sort((a, b) => a.z - b.z || a.y - b.y || a.x - b.x);
+  app.innerHTML = `<div class="top"><button class="back" onclick="showMenu()">← もどる</button>
+      <span class="tag">すてーじ ${G.li + 1}</span><span class="tag">のこり ${left}まい</span></div>
+    <div class="board" style="width:${maxX * u}px;height:${maxY * u + 6}px">${sorted.map(t => {
+      const free = isFree(t, G.tiles);
+      return `<button class="tile ${free ? '' : 'blocked'}" id="t${t.id}" style="left:${t.x * u - t.z * 3}px;top:${t.y * u - t.z * 4}px;width:${tw}px;height:${th}px;color:${COLORS[t.v]};z-index:${t.z * 100 + t.y}" ${free ? `onclick="take(${t.id})"` : ''}>${tileHTML(t, tw, th)}</button>`;
+    }).join('')}</div>
+    <div class="tray" id="tray">${Array.from({ length:G.L.tray }, (_, k) => {
+      const t = G.tray[k];
+      const sw = Math.min(54, Math.floor((Math.min(window.innerWidth, 560) - 40 - (G.L.tray - 1) * 6) / G.L.tray));
+      return `<div class="slot" style="width:${sw}px;height:${Math.round(sw * 1.15)}px">${t ? `<div class="tile" id="s${t.id}" style="color:${COLORS[t.v]}">${tileHTML(t, 54, 62)}</div>` : ''}</div>`;
+    }).join('')}</div>
+    <div class="tools"><button class="tbtn" onclick="undo()" ${G.undo && G.hist.length ? '' : 'disabled'}>↩ もどす（${G.undo}）</button>
+      <button class="tbtn" onclick="hint()" ${G.hints ? '' : 'disabled'}>💡 ヒント（${G.hints}）</button></div>
+    <p class="msg" id="msg"></p>`;
+}
+
+function take(id) {
+  if (G.busy) return;
+  const t = G.tiles[id];
+  if (t.gone || t.inTray || !isFree(t, G.tiles) || G.tray.length >= G.L.tray) return;
+  t.inTray = true; G.tray.push(t); G.hist.push(id);
+  render();
+  // 10に なる ペアを さがす
+  const i = G.tray.length - 1;
+  const j = G.tray.findIndex((o, k) => k !== i && o.v + t.v === 10);
+  if (j >= 0) {
+    G.busy = true;
+    const a = G.tray[j];
+    document.getElementById('s' + a.id).classList.add('go');
+    document.getElementById('s' + t.id).classList.add('go');
+    pop(`${a.v} ＋ ${t.v} ＝ 10！`);
+    setTimeout(() => {
+      a.gone = true; t.gone = true;
+      G.tray = G.tray.filter(o => o !== a && o !== t);
+      G.hist = [];        // けしたら もどせない
+      G.busy = false;
+      render();
+      if (G.tiles.every(o => o.gone)) win();
+    }, 450);
+    return;
+  }
+  if (G.tray.length >= G.L.tray) {
+    G.busy = true;
+    document.getElementById('tray').classList.add('full');
+    setTimeout(lose, 700);
+  }
+}
+
+function pop(text) {
+  const tr = document.getElementById('tray').getBoundingClientRect();
+  const p = document.createElement('div'); p.className = 'pop'; p.textContent = text;
+  p.style.top = (tr.top - 50) + 'px'; document.body.appendChild(p); setTimeout(() => p.remove(), 1000);
+}
+
+function undo() {
+  if (G.busy || !G.undo || !G.hist.length) return;
+  const id = G.hist.pop(); const t = G.tiles[id];
+  t.inTray = false; G.tray = G.tray.filter(o => o !== t); G.undo--; G.usedHelp = true;
+  render();
+}
+
+function hint() {
+  if (G.busy || !G.hints) return;
+  const free = G.tiles.filter(t => !t.gone && !t.inTray && isFree(t, G.tiles));
+  let target = free.find(t => G.tray.some(o => o.v + t.v === 10));
+  let msg = target ? `トレイの ${10 - target.v} と あわせると 10！` : '';
+  if (!target) {
+    // ばんの うえで 10 に なる くみあわせ
+    for (const a of free) { const b = free.find(o => o !== a && o.v + a.v === 10); if (b) { target = a; msg = `${a.v} と ${b.v} で 10 に なるよ`; document.getElementById('t' + b.id)?.classList.add('hint'); break; } }
+  }
+  G.hints--; G.usedHelp = true;
+  const tb = document.querySelectorAll('.tbtn')[1]; tb.textContent = `💡 ヒント（${G.hints}）`; if (!G.hints) tb.disabled = true;
+  if (target) { document.getElementById('t' + target.id)?.classList.add('hint'); setMsg(msg); }
+  else setMsg('いまは 10に なる くみあわせが ないよ。トレイに おいて つぎの タイルを だそう');
+}
+function setMsg(t) { const m = document.getElementById('msg'); if (m) m.textContent = t; }
+
+function win() {
+  const sec = Math.round((Date.now() - G.t0) / 1000);
+  const stars = G.usedHelp ? 2 : 3;
+  setProg(G.li, stars);
+  const next = G.li + 1 < LEVELS.length;
+  showResult(`<p style="font-size:1.6rem;font-weight:bold">🎉 ぜんぶ けせた！</p>
+    <p style="font-size:2.2rem;margin:4px 0">${'⭐'.repeat(stars)}${stars < 3 ? '<span style="filter:grayscale(1);opacity:.3">⭐</span>' : ''}</p>
+    <p>じかん：${sec}びょう</p>
+    <p style="color:var(--sub);font-size:.9rem">${stars === 3 ? 'ヒントなしで できたね！' : 'つぎは ヒントなしで ちょうせん！'}</p>
+    ${next ? `<button class="btn" onclick="closeResult();startLevel(${G.li + 1})">つぎの すてーじ ▶</button><br>` : '<p style="font-weight:bold">🏆 ぜんぶの すてーじ クリア！</p>'}
+    <button class="btn sub" onclick="closeResult();startLevel(${G.li})">もういちど</button>
+    <button class="btn sub" onclick="closeResult();showMenu()">すてーじ いちらん</button>`);
+}
+function lose() {
+  showResult(`<p style="font-size:1.5rem;font-weight:bold">トレイが いっぱい！</p>
+    <p>10に なる くみあわせを かんがえて とってみよう。</p>
+    <p style="color:var(--sub);font-size:.9rem">トレイに ある かずと あわせて 10 に なる タイルを さがすのが コツ！</p>
+    <button class="btn" onclick="closeResult();startLevel(${G.li})">もういちど</button><br>
+    <button class="btn sub" onclick="closeResult();showMenu()">すてーじ いちらん</button>`);
+}
+function showResult(html) { const r = document.createElement('div'); r.className = 'result'; r.innerHTML = `<div class="in">${html}</div>`; document.body.appendChild(r); }
+function closeResult() { document.querySelector('.result')?.remove(); }
+
+showMenu();
+</script>
+</body>
+</html>
