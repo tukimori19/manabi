@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>四字熟語の森（小6国語）｜まなびの森</title>
+<meta name="description" content="あなうめ・意味えらび・漢字の組み立ての3種類の問題で、四字熟語40こをマスター！ まちがえやすい漢字（危機一髪・五里霧中など）もばっちり。">
+<meta property="og:title" content="四字熟語の森（小6国語）">
+<meta property="og:description" content="あなうめ・意味えらび・組み立ての3種類の問題で四字熟語40こをマスターしよう。">
+<meta property="og:type" content="article">
+<meta property="og:image" content="ogp.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root { --ink:#2f3a2f; --sub:#7a8577; --accent:#e9724c; --navy:#2f3570; --leaf:#4f9a5a; --gold:#ffd43b; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; }
+  body { font-family:"Hiragino Maru Gothic ProN","M PLUS Rounded 1c","Noto Sans JP",sans-serif; background:#fdf8ee; color:var(--ink); user-select:none; -webkit-user-select:none; touch-action:manipulation; }
+  .wrap { max-width:560px; margin:0 auto; padding:12px 16px 28px; }
+  .back { color:var(--leaf); text-decoration:none; font-weight:bold; background:none; border:none; font:inherit; font-weight:bold; padding:0; cursor:pointer; }
+  h1 { color:var(--navy); margin:10px 0 4px; font-size:1.55rem; }
+  .lead { color:var(--sub); font-size:.92rem; line-height:1.6; margin:0 0 12px; }
+  .box { background:#fff; border-radius:16px; padding:14px 16px; box-shadow:0 3px 0 #e6dcc6; line-height:1.7; margin-bottom:12px; font-size:.93rem; }
+  .box h2 { margin:0 0 6px; font-size:1.02rem; color:var(--navy); }
+  .btn { border:none; background:var(--accent); color:#fff; font:inherit; font-weight:bold; font-size:1.15rem; padding:12px 30px; border-radius:999px; cursor:pointer; box-shadow:0 4px 0 #b9532f; }
+  .btn:active { transform:translateY(2px); box-shadow:0 2px 0 #b9532f; }
+  .btn.sub { background:#fff; color:var(--navy); box-shadow:0 4px 0 #d8d2c0; }
+  .btn.green { background:var(--leaf); box-shadow:0 4px 0 #367041; }
+  .btn:disabled { opacity:.45; }
+  .center { text-align:center; }
+
+  /* ステージ */
+  .stages { display:grid; gap:10px; }
+  .stage { display:flex; align-items:center; gap:12px; background:#fff; border:none; border-radius:16px; padding:12px 14px; box-shadow:0 4px 0 #e6dcc6; font:inherit; color:var(--ink); text-align:left; cursor:pointer; width:100%; }
+  .stage .ic { font-size:1.9rem; width:44px; text-align:center; }
+  .stage b { color:var(--navy); font-size:1.05rem; }
+  .stage small { display:block; color:var(--sub); font-size:.8rem; margin-top:2px; }
+  .stage .st { margin-left:auto; font-size:1.05rem; white-space:nowrap; letter-spacing:-1px; }
+  .stage.lock { opacity:.5; cursor:default; }
+
+  /* プレイ */
+  .bar { display:flex; justify-content:space-between; align-items:center; font-weight:bold; font-size:.9rem; gap:8px; }
+  .hearts { font-size:1.15rem; letter-spacing:1px; }
+  .prog { height:8px; background:#eee3cc; border-radius:99px; overflow:hidden; margin:8px 0 12px; }
+  .prog i { display:block; height:100%; background:var(--leaf); transition:width .3s; }
+  .qtype { display:inline-block; background:var(--navy); color:#fff; border-radius:999px; padding:3px 12px; font-size:.8rem; font-weight:bold; }
+  .qtext { font-weight:bold; margin:8px 0 10px; font-size:1.02rem; line-height:1.6; }
+  .meaning { background:#fff8df; border-left:5px solid var(--gold); border-radius:10px; padding:10px 12px; line-height:1.6; font-size:.98rem; margin-bottom:12px; }
+  .yoji { display:flex; justify-content:center; gap:8px; margin:6px 0 4px; }
+  .yoji span { width:clamp(62px, 19vw, 78px); aspect-ratio:1; display:flex; align-items:center; justify-content:center; background:#fff; border:3px solid var(--navy); border-radius:12px; font-size:clamp(2.1rem, 10vw, 2.7rem); font-weight:900; color:var(--navy); font-family:"Hiragino Mincho ProN","Noto Serif JP","Noto Serif CJK JP",serif; }
+  .yoji span.hole { border-style:dashed; color:var(--accent); background:#fff3ee; }
+  .yoji span.slot { cursor:pointer; }
+  .yoji span.slot.next { outline:4px solid var(--gold); }
+  .yoji span.ok { background:#e5f5e7; border-color:var(--leaf); color:#2c6e37; }
+  .yoji span.ngc { background:#ffe3db; border-color:#d9534f; color:#c0392b; }
+  .yomi { text-align:center; color:var(--sub); font-weight:bold; min-height:1.5em; letter-spacing:2px; }
+  .choices { display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; margin-top:14px; }
+  .choices.imi { grid-template-columns:1fr; }
+  .ch { border:none; background:#fff; border-radius:14px; box-shadow:0 4px 0 #cfc6ae; font:inherit; color:var(--navy); cursor:pointer; }
+  .ch.kanji { aspect-ratio:1; font-size:clamp(2rem, 9vw, 2.5rem); font-weight:900; font-family:"Hiragino Mincho ProN","Noto Serif JP","Noto Serif CJK JP",serif; }
+  .ch.text { padding:12px 14px; text-align:left; line-height:1.5; font-size:.95rem; font-weight:bold; }
+  .ch.sel { outline:4px solid var(--gold); background:#fffbe6; }
+  .ch.used { opacity:.25; pointer-events:none; }
+  .ch.gone { visibility:hidden; }
+  .ch.right { background:#e5f5e7; outline:3px solid var(--leaf); }
+  .ch.wrong { background:#ffe3db; animation:shake .35s; }
+  .tiles { display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; margin-top:14px; }
+  .row { display:flex; gap:10px; justify-content:center; margin-top:14px; flex-wrap:wrap; }
+  .small { border:2px solid var(--navy); background:#fff; color:var(--navy); border-radius:999px; padding:6px 14px; font:inherit; font-weight:bold; font-size:.88rem; cursor:pointer; }
+  .small:disabled { opacity:.35; }
+  .fb { margin-top:14px; border-radius:16px; padding:12px 14px; line-height:1.65; animation:pop .25s; }
+  .fb.good { background:#e5f5e7; }
+  .fb.bad { background:#ffe9e2; }
+  .fb .big { font-size:1.25rem; font-weight:900; }
+  .fb .note { font-size:.88rem; color:#8a4b2a; margin-top:4px; }
+  .fb .btn { margin-top:10px; width:100%; }
+
+  /* 結果・図鑑 */
+  .stars { font-size:2.6rem; letter-spacing:4px; margin:4px 0; }
+  .list { display:grid; gap:8px; }
+  .item { background:#fff; border-radius:12px; padding:10px 12px; box-shadow:0 2px 0 #e6dcc6; line-height:1.55; font-size:.88rem; }
+  .item b { font-size:1.15rem; color:var(--navy); letter-spacing:2px; }
+  .item .y { color:var(--sub); font-size:.8rem; margin-left:6px; }
+  .item.miss { border-left:5px solid var(--accent); }
+  .item.unknown { color:#b8b2a2; }
+  .item.unknown b { color:#cfc8b6; }
+  .tabs { display:flex; gap:6px; flex-wrap:wrap; margin:6px 0 10px; }
+  .tabs button { border:2px solid var(--navy); background:#fff; color:var(--navy); border-radius:999px; padding:4px 12px; font:inherit; font-weight:bold; font-size:.82rem; cursor:pointer; }
+  .tabs button.on { background:var(--navy); color:#fff; }
+  .credit { color:var(--sub); font-size:.75rem; text-align:center; margin-top:18px; }
+  @keyframes shake { 25% { translate:-6px 0; } 75% { translate:6px 0; } }
+  @keyframes pop { from { transform:scale(.92); opacity:0; } }
+  .shake { animation:shake .35s; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+// ===== データ =====
+// trap: [なん文字目(0〜3), まちがえやすい漢字, 説明]
+const STAGES = [
+  { icon:"🔢", name:"数字の入る四字熟語", desc:"一・二・十・千…数字がかくれているよ", words:[
+    ["一石二鳥","いっせきにちょう","一つのことをして、二つのとくをすること。",[3,"島","石を一つ投げて、鳥を二羽とる。「島」ではないよ。"]],
+    ["一期一会","いちごいちえ","一生に一度しかない出会い。だから大切にしようという気持ち。",[3,"回","「会」は出会いの会。「いちえ」と読むよ。"]],
+    ["十人十色","じゅうにんといろ","人によって、考え方や好みがそれぞれちがうこと。"],
+    ["三日坊主","みっかぼうず","あきやすくて、何をしても長続きしないこと。"],
+    ["七転八起","しちてんはっき","何回失敗しても、そのたびに立ち上がってがんばること。"],
+    ["一心同体","いっしんどうたい","二人以上の人が、心も体も一つのように強く結びつくこと。"],
+    ["千差万別","せんさばんべつ","たくさんのものが、それぞれみんなちがっていること。"],
+    ["四苦八苦","しくはっく","思うようにいかず、とてもくるしむこと。"],
+  ]},
+  { icon:"💬", name:"よく使う四字熟語", desc:"ふだんの会話や本でよく出てくるよ", words:[
+    ["自業自得","じごうじとく","自分のしたことのむくいを、自分が受けること（多くは悪い結果）。"],
+    ["油断大敵","ゆだんたいてき","気をゆるめると失敗する。油断はいちばんの敵だということ。"],
+    ["一生懸命","いっしょうけんめい","力のかぎり、ひたむきにがんばること。"],
+    ["単刀直入","たんとうちょくにゅう","前置きなしに、いきなり大事な話に入ること。",[0,"短","一本の刀（単刀）で切りこむ、という意味。「短」ではないよ。"]],
+    ["以心伝心","いしんでんしん","言葉にしなくても、気持ちが相手に伝わること。",[0,"意","「心を以（もっ）て心を伝う」。「意」ではないよ。"]],
+    ["自画自賛","じがじさん","自分で自分のことや作品をほめること。",[3,"算","「賛」はほめるという意味。計算の「算」ではないよ。"]],
+    ["絶体絶命","ぜったいぜつめい","にげ道のない、とても苦しい立場にいること。",[1,"対","「体」も「命」もあぶない、という意味。「絶対」ではないよ。"]],
+    ["異口同音","いくどうおん","たくさんの人が、口をそろえて同じことを言うこと。",[0,"意","「異なる口から同じ音」。「意」ではないよ。"]],
+  ]},
+  { icon:"↔️", name:"反対の字が入る四字熟語", desc:"右と左、強と弱…ペアをさがそう", words:[
+    ["半信半疑","はんしんはんぎ","半分は信じて、半分はうたがっていること。",[3,"義","うたがうの「疑」だよ。"]],
+    ["右往左往","うおうさおう","あわてて、あっちへ行ったりこっちへ行ったりすること。"],
+    ["一進一退","いっしんいったい","進んだりもどったりして、なかなか先へ進まないこと。"],
+    ["大同小異","だいどうしょうい","細かいちがいはあるが、だいたい同じであること。",[3,"違","「異」も「ちがう」という意味。こちらの字を使うよ。"]],
+    ["有名無実","ゆうめいむじつ","名前ばかり立派で、中身がともなわないこと。"],
+    ["起承転結","きしょうてんけつ","文章や話の組み立て。始まり・続き・変化・まとめの4つ。"],
+    ["弱肉強食","じゃくにくきょうしょく","弱いものが強いものに負けて、えじきになること。"],
+    ["東奔西走","とうほんせいそう","あちこち、いそがしく走り回ること。",[1,"本","「奔」は勢いよく走るという意味。"]],
+  ]},
+  { icon:"🐉", name:"生き物・自然の四字熟語", desc:"竜・馬・花・雨…ものがたりがあるよ", words:[
+    ["花鳥風月","かちょうふうげつ","自然の美しい景色。また、それを楽しむこと。"],
+    ["電光石火","でんこうせっか","いなずまや火花のように、動きがとてもすばやいこと。"],
+    ["竜頭蛇尾","りゅうとうだび","始めは勢いがよいのに、終わりはだめになること。"],
+    ["馬耳東風","ばじとうふう","人の意見や注意を、まったく気にとめず聞き流すこと。",[2,"冬","「東風」は春にふく東からの風。「冬」ではないよ。"]],
+    ["晴耕雨読","せいこううどく","晴れの日は畑をたがやし、雨の日は本を読む。のんびり自由にくらすこと。"],
+    ["温故知新","おんこちしん","昔のことを学んで、そこから新しい考えや知識を得ること。",[1,"古","「故（ふるき）を温（たず）ねて新しきを知る」。"]],
+    ["針小棒大","しんしょうぼうだい","針ほどの小さなことを、棒のように大げさに言うこと。"],
+    ["我田引水","がでんいんすい","自分の田にだけ水を引くように、自分につごうよく言ったりしたりすること。"],
+  ]},
+  { icon:"⚠️", name:"まちがえやすい四字熟語", desc:"にている漢字のワナに気をつけて！", words:[
+    ["危機一髪","ききいっぱつ","髪の毛一本ほどの差で、とても危ないところだったこと。",[3,"発","髪の毛一本ほどのすき間、という意味。「一発」ではないよ。"]],
+    ["五里霧中","ごりむちゅう","ようすがわからず、どうしてよいか見当がつかないこと。",[2,"夢","五里（約20km）も続く霧の中、という意味。「夢」ではないよ。"]],
+    ["無我夢中","むがむちゅう","あることに心をうばわれて、ほかのことを忘れること。",[2,"霧","夢を見ているように夢中になる、の「夢」だよ。"]],
+    ["意味深長","いみしんちょう","言葉や行動のおくに、深い意味がかくれていること。",[3,"重","「深く長い」意味。「深重」ではないよ。"]],
+    ["言語道断","ごんごどうだん","言葉で言い表せないほど、ひどいこと。",[3,"段","言葉の道が断たれる、という意味。「段」ではないよ。"]],
+    ["臨機応変","りんきおうへん","その場のようすに合わせて、うまくやり方を変えること。"],
+    ["心機一転","しんきいってん","あることをきっかけに、気持ちをすっかり切りかえること。",[1,"気","「機」は心のはたらき。「気」ではないよ。"]],
+    ["一日千秋","いちじつせんしゅう","一日が千年にも思えるほど、待ち遠しいこと。"],
+  ]},
+];
+const ALL = [];
+STAGES.forEach((s, si) => s.words.forEach(w => ALL.push({ y:w[0], r:w[1], m:w[2], trap:w[3] || null, st:si })));
+STAGES.push({ icon:"🏆", name:"総まとめテスト", desc:"40この中から10問。ぜんぶの力をためそう", words:null });
+const PER = 8, PER_FINAL = 10, HEARTS = 3, HINTS = 2;
+const POOL = [...new Set(ALL.map(w => [...w.y]).flat())];
+
+// ===== 保存 =====
+const KEY = "yoji-jukugo";
+let save = { stars:{}, seen:{} };
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.stars) save = Object.assign(save, s); } catch (e) {}
+function store() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} }
+const unlocked = i => i === 0 || (save.stars[i - 1] || 0) > 0;
+
+// ===== 音 =====
+let ac = null;
+function audio() { try { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume(); } catch (e) {} }
+function tone(f, t0, d, type = "sine", v = .15) {
+  if (!ac) return; const o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.value = f; const t = ac.currentTime + t0;
+  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+  o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d);
+}
+const SE = {
+  tap: () => tone(660, 0, .06, "triangle", .1),
+  ok:  () => { tone(784, 0, .12); tone(1047, .1, .2); },
+  ng:  () => { tone(220, 0, .18, "square", .08); tone(180, .15, .25, "square", .08); },
+  clear: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .13, .25, "triangle", .14)),
+  over: () => [392, 330, 262].forEach((f, i) => tone(f, i * .18, .3, "triangle", .12)),
+};
+document.addEventListener("pointerdown", audio);
+
+// ===== 道具 =====
+const $app = document.getElementById("app");
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+const starStr = n => "⭐".repeat(n) + "☆".repeat(3 - n);
+const BACK = `<a class="back" href="../">← まなびの森へもどる</a>`;
+const TYPE_NAME = { ana:"あなうめ", imi:"意味えらび", kumi:"組み立て" };
+
+// ===== タイトル =====
+function home() {
+  const got = Object.keys(save.seen).length;
+  $app.innerHTML = `${BACK}
+    <h1>📜 四字熟語の森</h1>
+    <p class="lead">3しゅるいの問題で、四字熟語をマスターしよう。<br>まちがえた熟語は、ステージの最後にもう一度出るよ。</p>
+    <div class="box"><h2>あそびかた</h2>
+      🔲 <b>あなうめ</b>…あいている1字をえらぶ<br>
+      📖 <b>意味えらび</b>…正しい意味をえらぶ<br>
+      🧩 <b>組み立て</b>…意味を読んで、8まいの漢字から4字を順にタップ<br>
+      ❤️ は${HEARTS}つ。なくなるとやり直し。ヒントは${HINTS}回まで（使うと⭐は2つまで）。
+    </div>
+    <div class="stages">${STAGES.map((s, i) => {
+      const ok = unlocked(i), n = save.stars[i] || 0;
+      return `<button class="stage ${ok ? "" : "lock"}" data-i="${i}">
+        <span class="ic">${ok ? s.icon : "🔒"}</span>
+        <span><b>${i + 1}. ${s.name}</b><small>${ok ? s.desc : "前のステージをクリアするとひらくよ"}</small></span>
+        <span class="st">${starStr(n)}</span></button>`;
+    }).join("")}</div>
+    <div class="center" style="margin-top:16px"><button class="btn sub" id="zk">📚 四字熟語ずかん（${got}/${ALL.length}）</button></div>`;
+  $app.querySelectorAll(".stage").forEach(b => b.onclick = () => { const i = +b.dataset.i; if (unlocked(i)) { SE.tap(); start(i); } });
+  document.getElementById("zk").onclick = () => { SE.tap(); zukan(0); };
+  scrollTo(0, 0);
+}
+
+// ===== ゲーム =====
+let G = null;
+function start(si) {
+  const words = si < 5 ? shuffle(ALL.filter(w => w.st === si)) : shuffle(ALL).slice(0, PER_FINAL);
+  const types = si === 0 ? ["ana", "imi", "ana", "kumi"] : ["ana", "imi", "kumi"];
+  const off = Math.random() * types.length | 0;
+  G = { si, queue: words.map((w, i) => ({ w, type: types[(i + off) % types.length] })), total: words.length,
+        done: 0, hearts: HEARTS, hints: HINTS, usedHint: false, miss: [], retry: new Set() };
+  next();
+}
+function makeQ(item) {
+  const w = item.w, chars = [...w.y], q = { w, type: item.type, retry: item.retry };
+  if (q.type === "ana") {
+    q.pos = w.trap ? w.trap[0] : (Math.random() * 4 | 0);
+    const ans = chars[q.pos];
+    const opts = new Set([ans]); if (w.trap && w.trap[0] === q.pos) opts.add(w.trap[1]);
+    for (const c of shuffle(POOL)) { if (opts.size >= 4) break; if (!chars.includes(c)) opts.add(c); }
+    q.choices = shuffle([...opts]); q.answer = ans;
+  } else if (q.type === "imi") {
+    const others = shuffle(ALL.filter(x => x !== w && (x.st === w.st || G.si === 5))).slice(0, 2);
+    q.choices = shuffle([w.m, ...others.map(x => x.m)]); q.answer = w.m;
+  } else {
+    const tiles = chars.slice(); if (w.trap) tiles.push(w.trap[1]);
+    for (const c of shuffle(POOL)) { if (tiles.length >= 8) break; if (!chars.includes(c) && !tiles.includes(c)) tiles.push(c); }
+    q.tiles = shuffle(tiles).map((c, i) => ({ c, i })); q.picked = []; q.answer = w.y;
+  }
+  return q;
+}
+function next() {
+  if (!G.queue.length) return finish(true);
+  G.q = makeQ(G.queue.shift()); G.locked = false; G.hintOn = false;
+  render();
+}
+function header() {
+  return `<div class="bar"><button class="back" id="quit">← ステージ</button>
+    <span>${STAGES[G.si].icon} ${G.done}/${G.total}</span>
+    <span class="hearts">${"❤️".repeat(G.hearts)}${"🤍".repeat(HEARTS - G.hearts)}</span></div>
+    <div class="prog"><i style="width:${G.done / G.total * 100}%"></i></div>`;
+}
+function render() {
+  const q = G.q, w = q.w, chars = [...w.y];
+  let body = `<span class="qtype">${TYPE_NAME[q.type]}</span>${q.retry ? ` <span class="qtype" style="background:var(--accent)">もう一度！</span>` : ""}`;
+  if (q.type === "ana") {
+    body += `<div class="qtext">□に入る漢字はどれ？</div>
+      <div class="meaning">${esc(w.m)}</div>
+      <div class="yoji">${chars.map((c, i) => i === q.pos ? `<span class="hole" id="hole">？</span>` : `<span>${c}</span>`).join("")}</div>
+      <div class="yomi">${G.hintOn ? w.r : ""}</div>
+      <div class="choices">${q.choices.map(c => `<button class="ch kanji" data-v="${c}">${c}</button>`).join("")}</div>`;
+  } else if (q.type === "imi") {
+    body += `<div class="qtext">この四字熟語の意味はどれ？</div>
+      <div class="yoji">${chars.map(c => `<span>${c}</span>`).join("")}</div>
+      <div class="yomi">${w.r}</div>
+      <div class="choices imi">${q.choices.map((m, i) => `<button class="ch text" data-k="${i}">${esc(m)}</button>`).join("")}</div>`;
+  } else {
+    body += `<div class="qtext">意味に合う四字熟語を組み立てよう（順番にタップ）</div>
+      <div class="meaning">${esc(w.m)}</div>
+      <div class="yoji">${[0, 1, 2, 3].map(i => { const t = q.picked[i];
+        return `<span class="slot ${i === q.picked.length ? "next" : ""}" data-s="${i}">${t ? t.c : ""}</span>`; }).join("")}</div>
+      <div class="yomi">${G.hintOn ? w.r : ""}</div>
+      <div class="tiles">${q.tiles.map(t => `<button class="ch kanji tile ${q.picked.includes(t) ? "used" : ""}" data-t="${t.i}">${t.c}</button>`).join("")}</div>`;
+  }
+  const canHint = G.hints > 0 && !G.hintOn;
+  body += `<div class="row">
+      <button class="small" id="hint" ${canHint ? "" : "disabled"}>💡 ヒント（のこり${G.hints}）</button>
+      ${q.type === "kumi" ? `<button class="small" id="undo" ${q.picked.length ? "" : "disabled"}>↩ 1字もどす</button>
+      <button class="btn green" id="go" style="padding:8px 26px;font-size:1rem" ${q.picked.length === 4 ? "" : "disabled"}>けってい</button>` : ""}
+    </div><div id="fb"></div>`;
+  $app.innerHTML = header() + body;
+  document.getElementById("quit").onclick = () => { SE.tap(); home(); };
+  document.getElementById("hint").onclick = useHint;
+  if (q.type === "ana") $app.querySelectorAll(".ch").forEach(b => b.onclick = () => answer(b.dataset.v, b));
+  if (q.type === "imi") $app.querySelectorAll(".ch").forEach(b => b.onclick = () => answer(q.choices[+b.dataset.k], b));
+  if (q.type === "kumi") {
+    $app.querySelectorAll(".tile").forEach(b => b.onclick = () => {
+      if (G.locked || q.picked.length >= 4) return;
+      const t = q.tiles[+b.dataset.t]; if (q.picked.includes(t)) return;
+      SE.tap(); q.picked.push(t); render();
+    });
+    $app.querySelectorAll(".slot").forEach(s => s.onclick = () => {
+      const i = +s.dataset.s; if (G.locked || i >= q.picked.length) return;
+      SE.tap(); q.picked.splice(i, 1); render();
+    });
+    document.getElementById("undo").onclick = () => { if (G.locked) return; SE.tap(); q.picked.pop(); render(); };
+    document.getElementById("go").onclick = () => answer(q.picked.map(t => t.c).join(""), null);
+  }
+}
+function useHint() {
+  if (G.locked || G.hints <= 0 || G.hintOn) return;
+  SE.tap(); G.hints--; G.hintOn = true; G.usedHint = true;
+  const q = G.q;
+  if (q.type === "imi") {   // まちがいを1つ消す
+    const wrong = q.choices.map((m, i) => i).filter(i => q.choices[i] !== q.answer);
+    const k = wrong[Math.random() * wrong.length | 0];
+    render(); $app.querySelector(`.ch[data-k="${k}"]`).classList.add("gone");
+    document.getElementById("hint").disabled = true;
+  } else render();         // 読みを表示
+}
+function answer(v, btn) {
+  if (G.locked) return; G.locked = true;
+  const q = G.q, w = q.w, ok = v === q.answer;
+  $app.querySelectorAll(".ch").forEach(b => b.disabled = true);
+  const fb = document.getElementById("fb");
+  if (q.type === "ana") { const h = document.getElementById("hole"); h.textContent = q.answer; h.classList.add(ok ? "ok" : "ngc"); h.classList.remove("hole"); }
+  if (q.type === "kumi") $app.querySelectorAll(".slot").forEach((s, i) => { s.classList.remove("next"); s.classList.add(s.textContent === w.y[i] ? "ok" : "ngc"); });
+  $app.querySelectorAll(".ch").forEach(b => {
+    if (q.type === "ana" && b.dataset.v === q.answer) b.classList.add("right");
+    if (q.type === "imi" && q.choices[+b.dataset.k] === q.answer) b.classList.add("right");
+  });
+  if (ok) {
+    SE.ok(); G.done++; save.seen[w.y] = 1; store();
+    fb.innerHTML = `<div class="fb good"><div class="big">⭕ せいかい！</div>
+      <b style="font-size:1.1rem">${w.y}</b>（${w.r}）<br>${esc(w.m)}
+      <button class="btn green" id="nx">つぎへ ▶</button></div>`;
+  } else {
+    SE.ng(); G.hearts--; if (btn) btn.classList.add("wrong");
+    if (!G.miss.includes(w)) G.miss.push(w);
+    const trapNote = w.trap ? `<div class="note">⚠️ ${esc(w.trap[2])}</div>` : "";
+    const last = G.hearts <= 0;
+    if (!last) G.queue.push({ w, type: q.type === "imi" ? "kumi" : (q.type === "kumi" ? "ana" : "kumi"), retry: true });
+    fb.innerHTML = `<div class="fb bad"><div class="big">❌ ざんねん</div>
+      正しくは <b style="font-size:1.1rem">${w.y}</b>（${w.r}）<br>${esc(w.m)}${trapNote}
+      ${last ? "" : `<div style="font-size:.85rem;margin-top:4px">👉 この熟語は、あとでもう一度出るよ。</div>`}
+      <button class="btn" id="nx" disabled>${last ? "けっかを見る" : "つぎへ ▶"}</button></div>`;
+    setTimeout(() => { const b = document.getElementById("nx"); if (b) b.disabled = false; }, 1000);  // あわてて押せないように1秒まつ
+  }
+  $app.querySelector(".hearts").textContent = "❤️".repeat(G.hearts) + "🤍".repeat(HEARTS - G.hearts);
+  $app.querySelector(".prog i").style.width = (G.done / G.total * 100) + "%";
+  fb.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  document.getElementById("nx").onclick = () => { SE.tap(); G.hearts <= 0 ? finish(false) : next(); };
+}
+function finish(clear) {
+  const s = STAGES[G.si];
+  let stars = 0, msg;
+  if (clear) {
+    const m = G.miss.length;
+    stars = m === 0 ? 3 : m === 1 ? 2 : 1;
+    if (G.usedHint) stars = Math.min(stars, 2);
+    if (stars > (save.stars[G.si] || 0)) save.stars[G.si] = stars;
+    store(); SE.clear();
+    msg = stars === 3 ? "パーフェクト！ 四字熟語マスターだ！" : stars === 2 ? "よくできました！ ⭐3もねらってみよう" : "クリア！ まちがえた熟語をふりかえろう";
+  } else { SE.over(); msg = "❤️がなくなっちゃった…。下の熟語を見なおして、もういちど！"; }
+  const words = G.si < 5 ? ALL.filter(w => w.st === G.si) : G.miss;
+  const hasNext = clear && G.si + 1 < STAGES.length;
+  $app.innerHTML = `${BACK}
+    <div class="box center" style="margin-top:12px">
+      <div style="font-size:2.4rem">${clear ? "🎉" : "🍂"}</div>
+      <h1 style="margin:0">${clear ? "ステージクリア！" : "ざんねん…"}</h1>
+      <div style="color:var(--sub)">${s.icon} ${s.name}</div>
+      ${clear ? `<div class="stars">${starStr(stars)}</div>` : ""}
+      <p>${msg}</p>
+      <div class="row">
+        <button class="btn" id="again">もういちど</button>
+        ${hasNext ? `<button class="btn green" id="nextst">つぎのステージ ▶</button>` : ""}
+      </div>
+      <div class="row"><button class="small" id="sel">ステージえらび</button></div>
+    </div>
+    ${words.length ? `<h2 style="color:var(--navy);font-size:1.05rem">📖 ${G.si < 5 ? "このステージの四字熟語" : "まちがえた四字熟語"}</h2>
+    <div class="list">${words.map(w => `<div class="item ${G.miss.includes(w) ? "miss" : ""}">
+      <b>${w.y}</b><span class="y">${w.r}</span>${G.miss.includes(w) ? ` <span style="color:var(--accent);font-weight:bold">← まちがえた</span>` : ""}<br>${esc(w.m)}</div>`).join("")}</div>` : ""}
+    <p class="center" style="margin-top:18px">${BACK}</p>`;
+  document.getElementById("again").onclick = () => { SE.tap(); start(G.si); };
+  document.getElementById("sel").onclick = () => { SE.tap(); home(); };
+  if (hasNext) document.getElementById("nextst").onclick = () => { SE.tap(); start(G.si + 1); };
+  scrollTo(0, 0);
+}
+
+// ===== 図鑑 =====
+function zukan(tab) {
+  const words = ALL.filter(w => w.st === tab);
+  const got = Object.keys(save.seen).length;
+  $app.innerHTML = `<button class="back" id="bk">← もどる</button>
+    <h1>📚 四字熟語ずかん</h1>
+    <p class="lead">正しく答えた熟語が登録されるよ。（${got}/${ALL.length}）</p>
+    <div class="tabs">${STAGES.slice(0, 5).map((s, i) => `<button class="${i === tab ? "on" : ""}" data-i="${i}">${s.icon} ${i + 1}</button>`).join("")}</div>
+    <div style="font-weight:bold;color:var(--navy);margin-bottom:8px">${STAGES[tab].name}</div>
+    <div class="list">${words.map(w => save.seen[w.y]
+      ? `<div class="item"><b>${w.y}</b><span class="y">${w.r}</span><br>${esc(w.m)}</div>`
+      : `<div class="item unknown"><b>？？？？</b><br>まだ見つけていないよ</div>`).join("")}</div>`;
+  document.getElementById("bk").onclick = () => { SE.tap(); home(); };
+  $app.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { SE.tap(); zukan(+b.dataset.i); });
+  scrollTo(0, 0);
+}
+
+window.__yoji = { get G() { return G; } };  // テスト用
+home();
+</script>
+</body>
+</html>
