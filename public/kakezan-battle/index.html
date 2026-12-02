@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>かけ算バトル（小2算数）｜まなびの森</title>
+<meta name="description" content="手札のカードを2まいえらんでかけ算！ ボスのHPをぴったり0にしてパーフェクトをねらおう。">
+<meta property="og:title" content="かけ算バトル（小2算数）">
+<meta property="og:description" content="手札のカードを2まいえらんでかけ算！ ボスのHPをぴったり0にしてパーフェクトをねらおう。">
+<meta property="og:type" content="article">
+<meta property="og:image" content="ogp.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root { --ink:#2f3a2f; --leaf:#4f9a5a; --sub:#7a8577; --accent:#e9724c; --navy:#2f3570; --gold:#f6c343; --red:#d63031; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; }
+  body { font-family:"Hiragino Maru Gothic ProN","M PLUS Rounded 1c","Noto Sans JP",sans-serif; background:#241d3d; color:#fff; user-select:none; -webkit-user-select:none; }
+  .wrap { max-width:560px; margin:0 auto; padding:12px 16px 28px; }
+  .back { color:#9fe3a8; text-decoration:none; font-weight:bold; background:none; border:none; font:inherit; font-weight:bold; padding:0; cursor:pointer; }
+  h1 { margin:8px 0 6px; font-size:1.5rem; color:var(--gold); }
+  .box { background:#fff; color:var(--ink); border-radius:16px; padding:12px 14px; line-height:1.75; margin-bottom:12px; font-size:.95rem; }
+  .box h2 { margin:0 0 4px; font-size:1.05rem; color:var(--navy); }
+  .btn { border:none; background:var(--accent); color:#fff; font:inherit; font-weight:bold; font-size:1.15rem; padding:11px 28px; border-radius:999px; cursor:pointer; box-shadow:0 4px 0 #b9532f; }
+  .btn.sub { background:#fff; color:var(--navy); box-shadow:0 4px 0 #bbb; }
+  .btn:disabled { opacity:.4; cursor:default; }
+  .center { text-align:center; }
+  /* バトル */
+  .game { max-width:560px; margin:0 auto; min-height:100dvh; display:flex; flex-direction:column; padding:8px 10px 12px; }
+  .hud { display:flex; justify-content:space-between; align-items:center; font-weight:bold; font-size:.95rem; }
+  .boss-area { text-align:center; margin-top:4px; }
+  .bname { font-weight:bold; }
+  .hp { margin:4px auto 0; width:86%; height:16px; background:#ffffff22; border-radius:8px; overflow:hidden; }
+  .hp i { display:block; height:100%; background:linear-gradient(90deg, #ff6b6b, #ff9f43); transition:width .5s; }
+  .hpnum { font-weight:900; font-size:1.25rem; margin-top:2px; }
+  .hpnum b { font-size:2.2rem; color:var(--gold); }
+  .boss { width:150px; height:130px; margin:0 auto; }
+  .boss svg { width:100%; height:100%; animation:float 2.4s ease-in-out infinite; }
+  .boss.hit svg { animation:hit .5s; }
+  .boss.dead { animation:dead .8s forwards; }
+  .tags { display:flex; justify-content:center; gap:8px; margin:4px 0; flex-wrap:wrap; }
+  .tag { background:#ffffff1f; border-radius:999px; padding:3px 12px; font-weight:bold; font-size:.9rem; }
+  .eq { text-align:center; font-size:2rem; font-weight:900; min-height:1.6em; margin:4px 0; }
+  .eq .q { color:var(--gold); }
+  .msg { text-align:center; font-weight:bold; min-height:1.4em; font-size:.95rem; }
+  .msg.ng { color:#ffb4a6; }
+  .hand { display:flex; justify-content:center; gap:8px; margin:8px 0; }
+  .card { width:clamp(54px, 17vw, 70px); aspect-ratio:5/7; border:none; border-radius:10px; background:linear-gradient(#fff, #f2ecff); color:var(--navy); font:inherit; font-size:clamp(1.8rem, 8vw, 2.4rem); font-weight:900; box-shadow:0 5px 0 #0005; cursor:pointer; transition:transform .12s; position:relative; }
+  .card.sel { transform:translateY(-14px); outline:4px solid var(--gold); }
+  .card.swap { transform:translateY(-8px) rotate(-4deg); outline:4px dashed #7ff3ff; }
+  .card.empty { background:#ffffff14; box-shadow:none; cursor:default; }
+  .card.new { animation:deal .4s; }
+  .pad { display:grid; grid-template-columns:repeat(5, 1fr); gap:6px; max-width:380px; margin:6px auto 0; width:100%; }
+  .pad button { font:inherit; font-weight:bold; font-size:1.4rem; border:none; border-radius:12px; padding:9px 0; background:#fff; color:var(--navy); box-shadow:0 3px 0 #0005; cursor:pointer; }
+  .pad button:active { transform:translateY(2px); }
+  .pad button:disabled { opacity:.35; }
+  .pad .wide { grid-column:span 2; font-size:1rem; }
+  .pad .atk { grid-column:span 3; background:var(--accent); color:#fff; font-size:1.15rem; }
+  .row { display:flex; justify-content:center; gap:8px; margin-top:8px; }
+  .small { border:2px solid #fff; background:none; color:#fff; font:inherit; font-weight:bold; border-radius:999px; padding:6px 14px; cursor:pointer; }
+  .small:disabled { opacity:.35; cursor:default; }
+  .small.on { background:#7ff3ff; color:var(--navy); border-color:#7ff3ff; }
+  .dmg { position:fixed; left:50%; top:22%; transform:translateX(-50%); font-size:3rem; font-weight:900; color:var(--gold); text-shadow:0 4px 0 #0008; pointer-events:none; z-index:9; animation:dmg 1.1s forwards; white-space:nowrap; }
+  .result { position:fixed; inset:0; background:#000a; display:flex; align-items:center; justify-content:center; z-index:10; padding:16px; }
+  .result .in { background:#fff; color:var(--ink); border-radius:22px; padding:22px 18px; text-align:center; max-width:340px; width:100%; animation:popin .3s; }
+  .result .big { font-size:1.7rem; font-weight:900; margin:4px 0; }
+  .result p { margin:6px 0; }
+  @keyframes float { 50% { transform:translateY(-6px); } }
+  @keyframes hit { 30% { transform:translateX(12px) scale(.92); filter:brightness(2.5); } 60% { transform:translateX(-10px); } }
+  @keyframes dead { to { transform:scale(.2) rotate(200deg); opacity:0; } }
+  @keyframes deal { from { transform:translateY(40px) scale(.6); opacity:0; } }
+  @keyframes dmg { 0% { opacity:0; transform:translateX(-50%) scale(.4); } 20% { opacity:1; transform:translateX(-50%) scale(1.2); } 80% { opacity:1; } to { opacity:0; transform:translateX(-50%) translateY(-40px); } }
+  @keyframes popin { from { transform:scale(.7); opacity:0; } }
+  @keyframes shake { 25% { translate:-8px 0; } 75% { translate:8px 0; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ---------- ボス：plan = 何回のかけ算で ぴったりに なるか ----------
+const BOSSES = [
+  { name:"スライムキング",  c:"#4aa3ff", plan:1 },
+  { name:"ゴブリンたいちょう", c:"#4f9a5a", plan:1 },
+  { name:"ほのおのドラゴン", c:"#e9724c", plan:2 },
+  { name:"こおりのまじん",  c:"#74b9ff", plan:2 },
+  { name:"やみのまおう",    c:"#6c5ce7", plan:3 },
+];
+const HAND = 5, HEARTS = 3;
+const app = document.getElementById('app');
+const rnd = n => Math.floor(Math.random() * n);
+// 1 は でにくく（×1 は けいさんの れんしゅうに ならないので）
+const card = () => Math.random() < .06 ? 1 : 2 + rnd(8);
+function getProg() { try { return JSON.parse(localStorage.getItem('kakezan-battle') || '{}'); } catch (e) { return {}; } }
+function setProg(i, s) { try { const p = getProg(); p[i] = Math.max(p[i] || 0, s); localStorage.setItem('kakezan-battle', JSON.stringify(p)); } catch (e) {} }
+
+// ---------- おと ----------
+let ac = null;
+function beep(f, d, type = 'sine', v = .18, delay = 0, to) {
+  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
+    const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t);
+    if (to) o.frequency.exponentialRampToValueAtTime(to, t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d); } catch (e) {}
+}
+const SND = {
+  tap:() => beep(700, .06, 'triangle', .15),
+  hit:() => { beep(200, .3, 'sawtooth', .2, 0, 60); beep(1000, .15, 'square', .1, .05, 300); },
+  ng: () => { beep(160, .4, 'square', .15, 0, 80); },
+  swap:() => { for (let k = 0; k < 4; k++) beep(500 + k * 120, .07, 'square', .08, k * .05); },
+  perfect:() => [523, 659, 784, 1047, 1319, 1568].forEach((f, k) => beep(f, .3, 'triangle', .2, k * .1)),
+  win:() => [523, 659, 784].forEach((f, k) => beep(f, .3, 'triangle', .2, k * .12)),
+  lose:() => [392, 330, 262].forEach((f, k) => beep(f, .35, 'triangle', .2, k * .2)),
+};
+
+function bossSVG(c) {
+  return `<svg viewBox="0 0 120 104"><path d="M30 34 L18 4 L46 26z M90 34 L102 4 L74 26z" fill="#fff3c4" stroke="#0005" stroke-width="2"/>
+    <path d="M40 22 L46 8 L52 20 L60 4 L68 20 L74 8 L80 22z" fill="#f6c343" stroke="#c4901a" stroke-width="2"/>
+    <ellipse cx="60" cy="62" rx="48" ry="38" fill="${c}"/><ellipse cx="60" cy="74" rx="28" ry="18" fill="#fff3"/>
+    <path d="M34 48 l14 7 M86 48 l-14 7" stroke="#222" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="44" cy="60" r="8" fill="#fff"/><circle cx="76" cy="60" r="8" fill="#fff"/><circle cx="45" cy="61" r="4" fill="#222"/><circle cx="75" cy="61" r="4" fill="#222"/>
+    <path d="M42 82 h36 l-5 7 l-5 -7 l-5 7 l-5 -7 l-5 7 l-5 -7 l-6 7z" fill="#fff" stroke="#222" stroke-width="2" stroke-linejoin="round"/></svg>`;
+}
+
+// ---------- メニュー ----------
+function showMenu() {
+  const pr = getProg();
+  app.innerHTML = `<div class="wrap"><a class="back" href="../">← まなびの森へもどる</a>
+    <h1>⚔️ かけ算バトル</h1>
+    <div class="box"><h2>あそびかた</h2>
+      ① 手札から カードを <b>2まい</b> えらぶ<br>
+      ② かけ算の 答えを 入れて「こうげき！」→ 答えが 合っていれば その数の ダメージ<br>
+      ③ ボスの HP を <b>ぴったり 0</b> に すると <b>パーフェクト！</b>（こえると オーバーキル）<br>
+      ④ こうげきの 回数を つかいきって HP が のこると まけ<br>
+      🔄 手札の 入れかえは 1回だけ できるよ<br>
+      ❤️ 答えを まちがえると ハートが へるよ</div>
+    <div style="display:flex;flex-direction:column;gap:8px">${BOSSES.map((b, i) => {
+      const open = i === 0 || pr[i - 1] || pr[i];
+      return `<button class="btn sub" style="display:flex;align-items:center;gap:10px;text-align:left;border-radius:16px;${open ? '' : 'opacity:.4'}" ${open ? `onclick="startBoss(${i})"` : ''}>
+        <span style="width:48px;height:42px;display:inline-block">${open ? bossSVG(b.c) : '🔒'}</span>
+        <span style="flex:1">${i + 1}. ${b.name}<br><small style="color:var(--sub);font-weight:normal">かけ算 ${b.plan}回で ぴったりに できる</small></span>
+        <span>${pr[i] ? '⭐'.repeat(pr[i]) : ''}</span></button>`;
+    }).join('')}</div></div>`;
+}
+
+// ---------- バトルの じゅんび ----------
+// かならず ぴったり たおせるように：さきに「つかう カード」を きめて、その かけ算の 合計を HP に する
+let G;
+function startBoss(i) {
+  const B = BOSSES[i];
+  let plan, hp;
+  do {
+    plan = Array.from({ length:B.plan }, () => [2 + rnd(8), 2 + rnd(8)]);
+    hp = plan.reduce((s, [a, b]) => s + a * b, 0);
+  } while (B.plan > 1 && plan.some(([a, b]) => a * b < 6));
+  const planned = plan.flat();
+  // 手札（5まい）に できるだけ ならべ、のこりは 山の さいしょに
+  const handCards = planned.slice(0, HAND);
+  while (handCards.length < HAND) handCards.push(card());
+  const deck = [...planned.slice(HAND), ...Array.from({ length:30 }, card)];
+  G = { bi:i, B, plan, hpMax:hp, hp, hand:shuffle(handCards), deck, atk:B.plan + 1, atkMax:B.plan + 1,
+        hearts:HEARTS, swapLeft:1, swapMode:false, sel:[], input:'', busy:false, log:[] };
+  render(true);
+  setMsg(`カードを 2まい えらぼう（HP ${hp} を ぴったり 0 に！）`);
+}
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+// ---------- がめん ----------
+function render(deal) {
+  const two = G.sel.length === 2 && !G.swapMode;
+  const [a, b] = G.sel.map(i => G.hand[i]);
+  app.innerHTML = `<div class="game">
+    <div class="hud"><button class="back" onclick="showMenu()">← もどる</button><span>${G.bi + 1}. ${G.B.name}</span><span>${'❤️'.repeat(G.hearts)}${'🤍'.repeat(HEARTS - G.hearts)}</span></div>
+    <div class="boss-area">
+      <div class="hp"><i style="width:${Math.max(0, G.hp) / G.hpMax * 100}%"></i></div>
+      <div class="hpnum">HP <b id="hp">${Math.max(0, G.hp)}</b> / ${G.hpMax}</div>
+      <div class="boss" id="boss">${bossSVG(G.B.c)}</div>
+    </div>
+    <div class="tags"><span class="tag">⚔️ こうげき のこり ${G.atk}回</span>
+      ${G.log.length ? `<span class="tag">これまで：${G.log.join(' ＋ ')}</span>` : ''}</div>
+    <div class="eq" id="eq">${two ? `${a} × ${b} = <span class="q">${G.input || '？'}</span>` : G.swapMode ? '<span style="font-size:1.1rem">入れかえる カードを えらんでね</span>' : ''}</div>
+    <p class="msg" id="msg"></p>
+    <div class="hand">${G.hand.map((n, i) => n
+      ? `<button class="card ${G.sel.includes(i) ? (G.swapMode ? 'swap' : 'sel') : ''} ${deal ? 'new' : ''}" onclick="pick(${i})">${n}</button>`
+      : `<div class="card empty"></div>`).join('')}</div>
+    ${G.swapMode
+      ? `<div class="row"><button class="small" onclick="cancelSwap()">やめる</button><button class="btn" onclick="doSwap()" ${G.sel.length ? '' : 'disabled'}>🔄 ${G.sel.length}まい 入れかえる</button></div>`
+      : `<div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(n => `<button onclick="key(${n})" ${two ? '' : 'disabled'}>${n}</button>`).join('')}
+          <button class="wide" onclick="key(-1)" ${two ? '' : 'disabled'}>けす</button>
+          <button class="atk" onclick="attack()" ${two && G.input ? '' : 'disabled'}>⚔️ こうげき！</button></div>
+        <div class="row"><button class="small" onclick="startSwap()" ${G.swapLeft ? '' : 'disabled'}>🔄 入れかえ（のこり ${G.swapLeft}回）</button></div>`}
+  </div>`;
+}
+function setMsg(t, ng) { const m = document.getElementById('msg'); if (m) { m.textContent = t; m.className = 'msg' + (ng ? ' ng' : ''); } }
+
+function pick(i) {
+  if (G.busy) return;
+  SND.tap();
+  const k = G.sel.indexOf(i);
+  if (k >= 0) G.sel.splice(k, 1);
+  else if (G.swapMode || G.sel.length < 2) G.sel.push(i);
+  else { G.sel.shift(); G.sel.push(i); }
+  G.input = '';
+  render();
+  if (!G.swapMode && G.sel.length === 2) setMsg('答えを 入れて「こうげき！」');
+}
+function key(n) {
+  if (G.busy || G.sel.length !== 2) return;
+  SND.tap();
+  if (n < 0) G.input = G.input.slice(0, -1);
+  else if (G.input.length < 2) G.input = (G.input === '0' ? '' : G.input) + n;
+  render();
+  setMsg(`HP ${G.hp} → のこり ？`);
+}
+
+// ---------- いれかえ ----------
+function startSwap() { if (G.busy || !G.swapLeft) return; G.swapMode = true; G.sel = []; G.input = ''; render(); setMsg('いらない カードを えらぼう（なんまいでも OK）'); }
+function cancelSwap() { G.swapMode = false; G.sel = []; render(); setMsg('カードを 2まい えらぼう'); }
+function doSwap() {
+  if (!G.sel.length) return;
+  SND.swap();
+  G.sel.forEach(i => { G.deck.push(G.hand[i]); G.hand[i] = G.deck.shift(); });
+  G.swapLeft--; G.swapMode = false; G.sel = [];
+  render(true); setMsg('入れかえたよ！ カードを 2まい えらぼう');
+}
+
+// ---------- こうげき ----------
+function attack() {
+  if (G.busy || G.sel.length !== 2 || !G.input) return;
+  const [i, j] = G.sel, a = G.hand[i], b = G.hand[j], ans = a * b, v = +G.input;
+  if (v !== ans) {
+    // まちがい：ボスの はんげき
+    SND.ng(); G.hearts--; G.input = '';
+    render();
+    document.querySelector('.game').animate([{ translate:'-8px 0' }, { translate:'8px 0' }, { translate:'0 0' }], { duration:300 });
+    setMsg(`ざんねん！ ${a} × ${b} = ${ans} だよ。ボスの はんげき！`, true);
+    if (G.hearts <= 0) { G.busy = true; setTimeout(() => finish('dead'), 1300); }
+    return;
+  }
+  G.busy = true; SND.hit();
+  G.hp -= ans; G.atk--; G.log.push(`${a}×${b}`);
+  // つかった カードは すてて 山から ほじゅう
+  [i, j].forEach(k => { G.hand[k] = G.deck.shift(); });
+  G.sel = []; G.input = '';
+  const d = document.createElement('div'); d.className = 'dmg'; d.textContent = `${a}×${b}＝${ans}！`; document.body.appendChild(d); setTimeout(() => d.remove(), 1100);
+  render(true);
+  const bs = document.getElementById('boss'); bs.classList.add('hit');
+  setTimeout(() => {
+    G.busy = false;
+    if (G.hp === 0) return finish('perfect');
+    if (G.hp < 0) return finish('over');
+    if (G.atk <= 0) return finish('short');
+    setMsg(`のこり HP ${G.hp}！ ${G.atk === 1 ? 'さいごの こうげき！' : 'つぎの 2まいを えらぼう'}`);
+  }, 700);
+}
+
+function finish(kind) {
+  G.busy = true;
+  const bs = document.getElementById('boss');
+  const won = kind === 'perfect' || kind === 'over';
+  if (won) bs?.classList.add('dead');
+  const stars = kind === 'perfect' ? 3 : kind === 'over' ? 1 : 0;
+  if (won) setProg(G.bi, stars);
+  setTimeout(() => {
+    (kind === 'perfect' ? SND.perfect : won ? SND.win : SND.lose)();
+    const used = G.log.join(' ＋ ');
+    const head = {
+      perfect:`<p class="big" style="color:var(--accent)">✨ パーフェクト！ ✨</p><p>HP を ぴったり 0 に した！</p>`,
+      over:   `<p class="big" style="color:var(--navy)">💥 オーバーキル</p><p>${-G.hp} ダメージ おおかった！ たおしたけど、ぴったりを ねらおう</p>`,
+      short:  `<p class="big">😢 とどかなかった…</p><p>HP が あと <b>${G.hp}</b> のこった</p>`,
+      dead:   `<p class="big">😢 やられちゃった…</p><p>ハートが なくなった</p>`,
+    }[kind];
+    const next = won && G.bi + 1 < BOSSES.length;
+    const r = document.createElement('div'); r.className = 'result';
+    r.innerHTML = `<div class="in">${head}
+      ${stars ? `<p style="font-size:2rem">${'⭐'.repeat(stars)}<span style="opacity:.25">${'⭐'.repeat(3 - stars)}</span></p>` : ''}
+      ${used ? `<p style="color:var(--sub)">つかった かけ算：${used}</p>` : ''}
+      ${next ? `<button class="btn" onclick="this.closest('.result').remove();startBoss(${G.bi + 1})">つぎの ボスへ ▶</button><br>` : ''}
+      ${won && !next ? '<p style="font-weight:bold">🏆 ぜんぶの ボスを たおした！</p>' : ''}
+      <button class="btn sub" style="margin-top:10px" onclick="this.closest('.result').remove();startBoss(${G.bi})">もういちど</button><br>
+      <button class="btn sub" style="margin-top:10px" onclick="this.closest('.result').remove();showMenu()">ボスを えらぶ</button></div>`;
+    document.body.appendChild(r);
+  }, won ? 800 : 300);
+}
+
+showMenu();
+</script>
+</body>
+</html>
