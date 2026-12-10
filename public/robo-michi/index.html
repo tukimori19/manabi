@@ -66,6 +66,8 @@
   @keyframes bump { 30% { translate:0 -6px; } 60% { translate:0 4px; } }
   @keyframes hop { 50% { translate:0 -10px; } }
   @keyframes popin { from { transform:scale(.7); opacity:0; } }
+  .snd { float:right; border:none; background:#fff; font:inherit; font-weight:bold; font-size:.85rem; color:var(--navy, #2f3570); border-radius:999px; padding:5px 12px; box-shadow:0 2px 0 #0002; cursor:pointer; }
+  .snd.off { color:#999; }
 </style>
 </head>
 <body>
@@ -92,6 +94,33 @@ const CMD = {
   l:{ name:"ひだり", ar:"↰", say:"ひだりを むく" },
 };
 const app = document.getElementById('app');
+// ---------- おと（WebAudio。ファイル ふよう） ----------
+let ac, sndOn = true;
+try { sndOn = localStorage.getItem('robo-michi-sound') !== 'off'; } catch (e) {}
+function tone(f, t = .15, type = 'sine', v = .12, delay = 0, f2) { if (!sndOn) return; try {
+  ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
+  const o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime + delay; o.type = type; o.frequency.setValueAtTime(f, t0);
+  if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + t);
+  g.gain.setValueAtTime(v, t0); g.gain.exponentialRampToValueAtTime(.001, t0 + t);
+  o.connect(g).connect(ac.destination); o.start(t0); o.stop(t0 + t + .02);
+} catch (e) {} }
+const sTap = () => tone(660, .06, 'sine', .08);
+const sOk = () => { tone(880, .14); tone(1320, .22, 'sine', .12, .11); };
+const sNg = () => tone(220, .35, 'sawtooth', .06, 0, 150);
+const sClear = () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, .28, 'triangle', .12, i * .12));
+function sndBtn() { return `<button class="snd ${sndOn ? '' : 'off'}" onclick="toggleSnd(this)">${sndOn ? '🔊 おと あり' : '🔇 おと なし'}</button>`; }
+function toggleSnd(b) {
+  sndOn = !sndOn; try { localStorage.setItem('robo-michi-sound', sndOn ? 'on' : 'off'); } catch (e) {}
+  if (!sndOn && window.speechSynthesis) speechSynthesis.cancel();
+  b.className = 'snd' + (sndOn ? '' : ' off'); b.textContent = sndOn ? '🔊 おと あり' : '🔇 おと なし'; sTap();
+}
+const sAdd = c => tone({ f:660, r:784, l:523 }[c], .08, 'square', .05);
+const sDel = () => tone(440, .08, 'sine', .07, 0, 300);
+const sStep = () => { tone(392, .07, 'square', .04); tone(523, .07, 'square', .04, .07); };
+const sTurn = () => tone(500, .25, 'triangle', .05, 0, 900);
+const sStar = () => { tone(1319, .12, 'sine', .1); tone(1760, .2, 'sine', .1, .08); };
+const sGem = () => [1568, 2093, 2637].forEach((f, i) => tone(f, .22, 'sine', .09, i * .07));
+const sStart = () => { tone(523, .1, 'square', .05); tone(784, .14, 'square', .05, .1); };
 function getStars() { try { return JSON.parse(localStorage.getItem('robo-michi') || '{}'); } catch (e) { return {}; } }
 function setStars(i, n) { try { const s = getStars(); s[i] = Math.max(s[i] || 0, n); localStorage.setItem('robo-michi', JSON.stringify(s)); } catch (e) {} }
 
@@ -132,7 +161,7 @@ function bestLen(L, needAll) {
 // ---------- めにゅー ----------
 function showMenu() {
   const st = getStars();
-  app.innerHTML = `<a class="back" href="../">← まなびの森へもどる</a>
+  app.innerHTML = `${sndBtn()}<a class="back" href="../">← まなびの森へもどる</a>
     <h1>🤖 ろぼくんの みちづくり ぱずる</h1>
     <p class="lead">やじるしの ぶろっくを じゅんばんに ならべて、ろぼくんを 🏁 まで つれていこう！</p>
     <div class="levels">${LEVELS.map((_, i) => {
@@ -148,7 +177,7 @@ function showMenu() {
 let LEVELS_CUR, L, li, prog, running, best, bestAll, robo;
 
 function startLevel(i) {
-  li = i; LEVELS_CUR = LEVELS[i]; L = parse(LEVELS_CUR);
+  sTap(); li = i; LEVELS_CUR = LEVELS[i]; L = parse(LEVELS_CUR);
   best = bestLen(L, false); bestAll = bestLen(L, true);
   prog = []; running = false;
   render();
@@ -201,9 +230,9 @@ function placeRobo(x, y, d, anim, newRot) {
   if (!anim) { void robo.offsetWidth; robo.style.transition = ''; }
 }
 
-function add(c) { if (running || prog.length >= 30) return; prog.push(c); render(); }
-function removeAt(k) { if (running) return; prog.splice(k, 1); render(); }
-function clearProg() { if (running) return; prog = []; render(); }
+function add(c) { if (running || prog.length >= 30) return; sAdd(c); prog.push(c); render(); }
+function removeAt(k) { if (running) return; sDel(); prog.splice(k, 1); render(); }
+function clearProg() { if (running) return; if (prog.length) sDel(); prog = []; render(); }
 
 function setMsg(t, ng) { const m = document.getElementById('msg'); m.innerHTML = t; m.className = 'msg' + (ng ? ' ng' : ''); }
 
@@ -215,24 +244,24 @@ async function run() {
   let x = L.start.x, y = L.start.y, d = LEVELS_CUR.dir; rot = d * 90;
   const got = new Set();
   const wait = ms => new Promise(r => setTimeout(r, ms));
-  await wait(250);
+  sStart(); await wait(250);
   for (let k = 0; k < prog.length; k++) {
     const b = document.getElementById('b' + k); b.classList.add('now');
     const c = prog[k];
-    if (c === 'r') { d = (d + 1) % 4; placeRobo(x, y, d, true, rot + 90); }
-    else if (c === 'l') { d = (d + 3) % 4; placeRobo(x, y, d, true, rot - 90); }
+    if (c === 'r') { d = (d + 1) % 4; placeRobo(x, y, d, true, rot + 90); sTurn(); }
+    else if (c === 'l') { d = (d + 3) % 4; placeRobo(x, y, d, true, rot - 90); sTurn(); }
     else {
       const nx = x + DX[d], ny = y + DY[d];
       if (nx < 0 || ny < 0 || nx >= L.W || ny >= L.H || L.rows[ny][nx] === '#') {
-        robo.classList.add('bump');
+        robo.classList.add('bump'); sNg();
         setMsg(`ごつん！ ${k + 1}ばんめで ${nx < 0 || ny < 0 || nx >= L.W || ny >= L.H ? 'そとに でちゃう' : 'いわに ぶつかった'}よ。ならべかたを かえてみよう`, true);
         return end();
       }
-      x = nx; y = ny; placeRobo(x, y, d, true);
+      x = nx; y = ny; placeRobo(x, y, d, true); sStep();
       const it = L.items.findIndex(i => i.x === x && i.y === y);
       if (it >= 0 && !got.has(it)) {
         got.add(it);
-        await wait(200);
+        await wait(200); L.items[it].k === 'd' ? sGem() : sStar();
         const cell = document.getElementById(`c${x}_${y}`); cell.textContent = ''; cell.classList.add('got');
         document.getElementById('got').textContent = got.size;
       }
@@ -241,7 +270,7 @@ async function run() {
     b.classList.remove('now'); b.classList.add('done');
     if (x === L.goal.x && y === L.goal.y) return win(got.size, k + 1);
   }
-  setMsg('🏁 に とどかなかったよ。ぶろっくを たしたり かえたり してみよう', true);
+  setMsg('🏁 に とどかなかったよ。ぶろっくを たしたり かえたり してみよう', true); sNg();
   end();
 }
 
@@ -256,7 +285,7 @@ function win(items, used) {
   const minimal = all && used <= (bestAll ?? best);
   const stars = 1 + (all ? 1 : 0) + (minimal ? 1 : 0);
   const score = 100 + items * 50 + (minimal ? 100 : 0);
-  setStars(li, stars);
+  setStars(li, stars); sClear();
   setTimeout(() => {
     const r = document.createElement('div'); r.className = 'result';
     const next = li + 1 < LEVELS.length;
