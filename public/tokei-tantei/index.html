@@ -70,6 +70,9 @@
   .backlink { display:inline-block; margin-top:16px; color:var(--leaf); font-weight:bold; text-decoration:none; border-bottom:2px solid var(--leaf); }
   @keyframes shake { 25% { translate:-6px 0; } 75% { translate:6px 0; } }
   .shake { animation:shake .3s; }
+  .snd { float:right; border:none; background:#fff; font:inherit; font-weight:bold; font-size:.85rem; color:var(--navy, #2f3570); border-radius:999px; padding:5px 12px; box-shadow:0 2px 0 #0002; cursor:pointer; }
+  .snd.off { color:#999; }
+  .say .speak { border:none; background:#fff3c4; border-radius:999px; font:inherit; font-size:.85rem; padding:2px 10px; margin-left:4px; cursor:pointer; vertical-align:middle; }
 </style>
 </head>
 <body>
@@ -93,6 +96,47 @@ const STAGES = [
 const NEED = 3;   // 1ステージの もんだい かず
 const app = document.getElementById('app');
 const rnd = n => Math.floor(Math.random() * n);
+// ---------- おと（WebAudio。ファイル ふよう） ----------
+let ac, sndOn = true;
+try { sndOn = localStorage.getItem('tokei-tantei-sound') !== 'off'; } catch (e) {}
+function tone(f, t = .15, type = 'sine', v = .12, delay = 0, f2) { if (!sndOn) return; try {
+  ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
+  const o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime + delay; o.type = type; o.frequency.setValueAtTime(f, t0);
+  if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + t);
+  g.gain.setValueAtTime(v, t0); g.gain.exponentialRampToValueAtTime(.001, t0 + t);
+  o.connect(g).connect(ac.destination); o.start(t0); o.stop(t0 + t + .02);
+} catch (e) {} }
+const sTap = () => tone(660, .06, 'sine', .08);
+const sOk = () => { tone(880, .14); tone(1320, .22, 'sine', .12, .11); };
+const sNg = () => tone(220, .35, 'sawtooth', .06, 0, 150);
+const sClear = () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, .28, 'triangle', .12, i * .12));
+function sndBtn() { return `<button class="snd ${sndOn ? '' : 'off'}" onclick="toggleSnd(this)">${sndOn ? '🔊 おと あり' : '🔇 おと なし'}</button>`; }
+function toggleSnd(b) {
+  sndOn = !sndOn; try { localStorage.setItem('tokei-tantei-sound', sndOn ? 'on' : 'off'); } catch (e) {}
+  if (!sndOn && window.speechSynthesis) speechSynthesis.cancel();
+  b.className = 'snd' + (sndOn ? '' : ' off'); b.textContent = sndOn ? '🔊 おと あり' : '🔇 おと なし'; sTap();
+}
+const sTick = () => tone(1800, .025, 'square', .03);
+const sWarp = () => { tone(200, 1.6, 'sine', .1, 0, 1600); tone(300, 1.6, 'triangle', .05, .2, 2400); };
+const sNope = () => tone(330, .18, 'triangle', .07, 0, 260);
+const sFind = () => [1319, 1568, 2093, 2637].forEach((f, i) => tone(f, .3, 'sine', .08, i * .08));
+
+// ---------- よみあげ（speechSynthesis） ----------
+const HK = ['', 'いち', 'に', 'さん', 'よ', 'ご', 'ろく', 'しち', 'はち', 'く', 'じゅう', 'じゅういち', 'じゅうに'];
+const MK = ['', 'いっぷん', 'にふん', 'さんぷん', 'よんぷん', 'ごふん', 'ろっぷん', 'ななふん', 'はっぷん', 'きゅうふん'];
+const TK = ['', 'じゅう', 'にじゅう', 'さんじゅう', 'よんじゅう', 'ごじゅう'];
+function kana(t) {
+  const h = Math.floor(t / 60) % 12 || 12, m = t % 60, a = Math.floor(m / 10), b = m % 10;
+  const mm = m === 0 ? '' : b === 0 ? TK[a].replace(/じゅう$/, 'じゅっぷん') : TK[a] + MK[b];
+  return HK[h] + 'じ' + (mm ? ' ' + mm : '');
+}
+let jaVoice = null;
+function pickVoice() { try { jaVoice = speechSynthesis.getVoices().find(v => /^ja/i.test(v.lang)) || null; } catch (e) {} }
+if (window.speechSynthesis) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function speak(text) {
+  if (!sndOn || !window.speechSynthesis) return;
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'ja-JP'; u.rate = .9; if (jaVoice) u.voice = jaVoice; speechSynthesis.speak(u); } catch (e) {}
+}
 function getProg() { try { return JSON.parse(localStorage.getItem('tokei-tantei') || '[]'); } catch (e) { return []; } }
 function setProg(i) { try { const p = new Set(getProg()); p.add(i); localStorage.setItem('tokei-tantei', JSON.stringify([...p])); } catch (e) {} }
 
@@ -107,7 +151,7 @@ function label(t) {
 function showTitle() {
   document.body.style.background = '#fdf8ee';
   const done = getProg();
-  app.innerHTML = `<a class="back" href="../">← まなびの森へもどる</a>
+  app.innerHTML = `${sndBtn()}<a class="back" href="../">← まなびの森へもどる</a>
     <h1>🕵️ とけいたんていの タイムトラベル</h1>
     <div class="story"><span class="face">🕵️</span><span>たいへん！ じかんの かけらが いろんな じだいに ちらばっちゃった！<br>とけいを ただしく あわせて <b>タイムマシン</b>を うごかし、かけらを あつめよう！</span></div>
     <div class="gems">${STAGES.map((s, i) => `<span class="${done.includes(i) ? '' : 'off'}" style="filter:${done.includes(i) ? `drop-shadow(0 0 6px ${s.gemColor})` : ''}">💎</span>`).join('')}</div>
@@ -161,7 +205,7 @@ function drawHands() {
 
 function setupDrag() {
   const svg = document.getElementById('clock');
-  let lastAng = null;
+  let lastAng = null, lastStep = null;
   const angOf = ev => {
     const r = svg.getBoundingClientRect();
     return Math.atan2(ev.clientX - (r.left + r.width / 2), -(ev.clientY - (r.top + r.height / 2))) * 180 / Math.PI;
@@ -172,17 +216,18 @@ function setupDrag() {
     const a = angOf(ev); let d = a - lastAng;
     if (d > 180) d -= 360; if (d < -180) d += 360;
     total += d / 6; lastAng = a; drawHands();
+    const st = Math.round(total / S.step); if (st !== lastStep) { lastStep = st; sTick(); }
   });
   const up = () => { if (!dragging) return; dragging = false; svg.style.cursor = 'grab'; snap(); };
   svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
 }
 
 function snap() { total = Math.round(total / S.step) * S.step; drawHands(); }
-function nudge(d) { total = Math.round(total / S.step) * S.step + d * S.step; drawHands(); }
+function nudge(d) { total = Math.round(total / S.step) * S.step + d * S.step; drawHands(); sTick(); }
 
 // ---------- ステージ ----------
 function startStage(i) {
-  si = i; S = STAGES[i]; solved = 0;
+  si = i; S = STAGES[i]; solved = 0; sTap();
   document.body.style.background = S.bg;
   nextQ();
 }
@@ -193,7 +238,7 @@ function nextQ() {
   const intro = solved === 0 ? `${S.name}へ いくには…` : 'つぎは…';
   app.innerHTML = `<div class="top"><button class="back" onclick="showTitle()" style="background:#fff;border-radius:999px;padding:4px 12px;box-shadow:0 2px 0 #0002">← ステージ</button>
       <span class="energy">⚡ タイムマシン ${Array.from({ length:NEED }, (_, k) => `<i class="${k < solved ? 'on' : ''}">🔋</i>`).join('')}</span></div>
-    <div class="order"><span class="face">🕵️</span><div class="say">${intro}<br><b>${label(target)}</b> に あわせてね！</div></div>
+    <div class="order"><span class="face">🕵️</span><div class="say">${intro}<br><b>${label(target)}</b> に あわせてね！<button class="speak" onclick="speak(kana(target) + ' に あわせてね')">🔊 きく</button></div></div>
     <div class="clockbox">${clockSVG()}
       <div class="ctrls"><button class="round" onclick="nudge(-1)">◀</button>
         <button class="btn" onclick="check()">けってい！</button>
@@ -201,6 +246,7 @@ function nextQ() {
       <p class="howto">とけいを ゆびで ぐるっと まわすと はりが うごくよ</p></div>
     <p class="msg" id="msg">ながい はりと みじかい はりを よく みてね</p>`;
   drawHands(); setupDrag();
+  speak(kana(target) + ' に あわせてね');
 }
 
 function setMsg(t, cls) { const m = document.getElementById('msg'); m.innerHTML = t; m.className = 'msg ' + (cls || ''); }
@@ -208,7 +254,7 @@ function setMsg(t, cls) { const m = document.getElementById('msg'); m.innerHTML 
 function check() {
   const now = ((total % 720) + 720) % 720;
   if (now === target) {
-    solved++;
+    solved++; sOk(); speak('せいかい！ ' + kana(target));
     setMsg(`⭕ せいかい！ ${label(target)}！ タイムマシンに エネルギーが たまったよ`, 'ok');
     document.querySelectorAll('.energy i')[solved - 1].classList.add('on');
     setTimeout(() => solved >= NEED ? warp() : nextQ(), 1500);
@@ -228,13 +274,14 @@ function check() {
     hint = misses >= 2 ? `みじかい はりは「${th}」の ところ${tm >= 30 ? `（${th} と ${th % 12 + 1} の あいだ）` : ''}だよ` : 'みじかい はり（じ）を みてみよう';
   }
   setMsg(`いまは ${label(now)}。${hint}`, 'ng');
+  sNg(); speak('いまは ' + kana(now));
 }
 
 // ---------- タイムトラベル ----------
 function warp() {
   const w = document.createElement('div'); w.className = 'warp';
   w.innerHTML = `<div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="tm">⏰</div><div style="z-index:1;margin-top:20px">タイムトラベル！<br><span style="font-size:1.3rem">${S.ic} ${S.name}へ</span></div>`;
-  document.body.appendChild(w);
+  document.body.appendChild(w); sWarp();
   setTimeout(() => { w.remove(); search(); }, 2200);
 }
 
@@ -255,7 +302,7 @@ function look(el, hit) {
   if (el.classList.contains('checked')) return;
   const scene = document.getElementById('scene');
   if (!hit) {
-    el.classList.add('checked');
+    el.classList.add('checked'); sNope();
     const b = document.createElement('div'); b.className = 'bubble'; b.textContent = NOPE[rnd(NOPE.length)];
     b.style.left = el.style.left; b.style.top = el.style.top; scene.appendChild(b); setTimeout(() => b.remove(), 1200);
     return;
@@ -264,7 +311,7 @@ function look(el, hit) {
   const g = document.createElement('div'); g.className = 'found'; g.textContent = '💎';
   g.style.left = el.style.left; g.style.top = el.style.top; g.style.filter = `drop-shadow(0 0 12px ${S.gemColor})`;
   scene.appendChild(g);
-  setProg(si);
+  setProg(si); sFind(); setTimeout(sClear, 450);
   const last = si === STAGES.length - 1;
   setMsg(`✨ ${S.gemName}を みつけた！`, 'ok');
   setTimeout(() => {
