@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>もちっこ ことわざかるた（小3国語）｜まなびの森</title>
+<meta name="description" content="ことわざ43こを、あなうめ・いみ当ての4たくクイズでおぼえよう。もちっこがいっしょにおうえん！ せいかいしたことわざは、ずかんにのるよ。">
+<meta property="og:title" content="もちっこ ことわざかるた（小3国語）">
+<meta property="og:description" content="あなうめ・いみ当ての4たくクイズで、ことわざ43こをおぼえよう。">
+<meta property="og:type" content="article">
+<meta property="og:image" content="ogp.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root { --ink:#2f3a2f; --sub:#7a8577; --accent:#e9724c; --navy:#2f3570; --leaf:#4f9a5a; --gold:#ffd43b; --red:#d9534f; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; }
+  body { font-family:"Hiragino Maru Gothic ProN","M PLUS Rounded 1c","Noto Sans JP",sans-serif; background:#fdf8ee; color:var(--ink); user-select:none; -webkit-user-select:none; touch-action:manipulation; }
+  .wrap { max-width:560px; margin:0 auto; padding:12px 16px 28px; }
+  .back { color:var(--leaf); text-decoration:none; font-weight:bold; }
+  h1 { color:var(--navy); margin:10px 0 4px; font-size:1.55rem; }
+  .lead { color:var(--sub); font-size:.92rem; line-height:1.6; margin:0 0 12px; }
+  .btn { border:none; background:var(--accent); color:#fff; font:inherit; font-weight:bold; font-size:1.1rem; padding:12px 28px; border-radius:999px; cursor:pointer; box-shadow:0 4px 0 #b9532f; }
+  .btn:active { transform:translateY(2px); box-shadow:0 2px 0 #b9532f; }
+  .btn.sub { background:#fff; color:var(--navy); box-shadow:0 4px 0 #d8d2c0; }
+  .center { text-align:center; }
+  .hide { display:none !important; }
+  .mincho { font-family:"Hiragino Mincho ProN","Noto Serif JP","Noto Serif CJK JP",serif; }
+
+  /* もちっこ */
+  .hero { display:flex; align-items:center; gap:12px; background:#fff; border-radius:16px; padding:12px 14px; box-shadow:0 3px 0 #e6dcc6; margin-bottom:12px; }
+  .mochi { width:92px; flex:none; transform-origin:50% 100%; }
+  .mochi.hop { animation:hop .5s; } .mochi.sag { animation:sag .6s; }
+  @keyframes hop { 30% { transform:translateY(-12px) scale(1.04,.96); } 60% { transform:scale(1.08,.9); } }
+  @keyframes sag { 40% { transform:scale(1.1,.85); } }
+  .bubble { font-weight:bold; line-height:1.6; font-size:.98rem; }
+
+  /* モードえらび */
+  .modes { display:grid; gap:10px; }
+  .mode { display:flex; align-items:center; gap:12px; background:#fff; border:none; border-radius:16px; padding:12px 14px; box-shadow:0 4px 0 #e6dcc6; font:inherit; color:var(--ink); text-align:left; cursor:pointer; width:100%; }
+  .mode .ic { font-size:1.8rem; width:44px; text-align:center; }
+  .mode b { color:var(--navy); font-size:1.05rem; }
+  .mode small { display:block; color:var(--sub); font-size:.8rem; margin-top:2px; }
+  .mode .best { margin-left:auto; font-size:.85rem; color:var(--accent); font-weight:bold; white-space:nowrap; }
+
+  /* プレイ */
+  .bar { display:flex; justify-content:space-between; align-items:center; font-weight:bold; font-size:.9rem; gap:8px; }
+  .combo { color:var(--accent); }
+  .prog { height:8px; background:#eee3cc; border-radius:99px; overflow:hidden; margin:8px 0 12px; }
+  .prog i { display:block; height:100%; background:var(--leaf); transition:width .3s; }
+  .yomifuda { background:#fff; border-radius:16px; padding:14px 16px 16px; box-shadow:0 4px 0 #e6dcc6, inset 0 0 0 5px #fff, inset 0 0 0 7px #e9dcc0; }
+  .qtype { display:inline-block; background:var(--navy); color:#fff; border-radius:999px; padding:3px 12px; font-size:.8rem; font-weight:bold; }
+  .qhint { color:var(--sub); font-size:.85rem; font-weight:bold; margin-left:6px; }
+  .qtext { font-size:clamp(1.45rem, 6.4vw, 1.9rem); font-weight:900; color:var(--navy); line-height:1.45; margin:10px 0 2px; word-break:keep-all; overflow-wrap:anywhere; }
+  .qtext .bl { color:var(--accent); letter-spacing:2px; }
+  .yomi { color:var(--sub); font-weight:bold; font-size:.9rem; letter-spacing:1px; min-height:1.4em; }
+  .play-hero { display:flex; align-items:center; gap:10px; margin:10px 0 2px; }
+  .play-hero .mochi { width:64px; }
+  .choices { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+  .choices.imi { grid-template-columns:1fr; }
+  .ch { position:relative; border:none; background:#fff; border-radius:12px; box-shadow:0 4px 0 #cfc6ae, inset 0 0 0 3px #fff, inset 0 0 0 5px #e9dcc0; font:inherit; color:var(--ink); cursor:pointer; text-align:left; padding:14px 12px 14px 44px; min-height:64px; font-weight:bold; line-height:1.5; }
+  .choices:not(.imi) .ch { font-size:1.25rem; }
+  .choices.imi .ch { font-size:.95rem; }
+  .ch .no { position:absolute; left:10px; top:50%; transform:translateY(-50%); width:26px; height:26px; border-radius:50%; background:var(--navy); color:#fff; display:grid; place-items:center; font-size:.85rem; }
+  .ch:active:not(:disabled) { transform:translateY(2px); box-shadow:0 2px 0 #cfc6ae, inset 0 0 0 3px #fff, inset 0 0 0 5px #e9dcc0; }
+  .ch:disabled { cursor:default; }
+  .ch.ok { background:#e5f5e7; box-shadow:0 4px 0 #9fcba6, inset 0 0 0 3px var(--leaf); }
+  .ch.ok .no { background:var(--leaf); }
+  .ch.ng { background:#ffe3db; box-shadow:0 4px 0 #e9b3a5, inset 0 0 0 3px var(--red); }
+  .ch.ng .no { background:var(--red); }
+  .ch.dim { opacity:.5; }
+  .answer { background:#fff8df; border-left:5px solid var(--gold); border-radius:10px; padding:10px 12px; line-height:1.6; margin-top:14px; }
+  .answer b { display:block; font-size:1.15rem; color:var(--navy); }
+  .answer .ay { color:var(--sub); font-size:.85rem; font-weight:bold; }
+  .answer p { margin:4px 0 0; font-size:.95rem; }
+
+  /* けっか・ずかん */
+  .card { background:#fff; border-radius:16px; padding:16px; box-shadow:0 3px 0 #e6dcc6; margin-bottom:12px; }
+  .score { font-size:3rem; font-weight:900; color:var(--accent); line-height:1; }
+  .score small { font-size:1.1rem; color:var(--ink); }
+  .rank { font-size:1.2rem; font-weight:bold; color:var(--navy); margin:6px 0 4px; }
+  .miss { list-style:none; margin:10px 0 0; padding:0; text-align:left; }
+  .miss li { border-top:1px dashed #e0d4b8; padding:8px 0; font-size:.9rem; line-height:1.55; }
+  .miss b { color:var(--navy); font-size:1rem; display:block; }
+  .acts { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin:14px 0 8px; }
+  .meter { height:10px; background:#eee3cc; border-radius:99px; overflow:hidden; margin:6px 0 12px; }
+  .meter i { display:block; height:100%; background:var(--gold); }
+  .zlist { display:grid; gap:8px; }
+  .z { background:#fff; border-radius:12px; padding:10px 12px 10px 38px; position:relative; box-shadow:0 2px 0 #e6dcc6; line-height:1.5; }
+  .z .st { position:absolute; left:12px; top:13px; width:16px; height:16px; border-radius:50%; border:2px solid #d8cdb4; }
+  .z.got .st { background:var(--gold); border-color:#e0b400; }
+  .z b { color:var(--navy); display:block; }
+  .z .zy { color:var(--sub); font-size:.78rem; }
+  .z p { margin:2px 0 0; font-size:.85rem; }
+  .z.no-got b, .z.no-got p { color:#b2ab9c; }
+  .reset { margin-top:14px; background:none; border:1px solid #cfc6ae; color:var(--sub); font:inherit; font-size:.85rem; border-radius:999px; padding:8px 14px; cursor:pointer; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../">← まなびの森へもどる</a>
+
+  <!-- スタート -->
+  <section id="home">
+    <h1>もちっこ ことわざかるた</h1>
+    <p class="lead">ことわざ43こを 4たくクイズで おぼえよう。せいかいした ことわざは「ずかん」に のるよ。</p>
+    <div class="hero">
+      <svg class="mochi" id="mochi0" viewBox="0 0 140 120" aria-hidden="true"></svg>
+      <div class="bubble">もちっこと いっしょに<br>ことわざはかせを めざそう！</div>
+    </div>
+    <div class="modes">
+      <button class="mode" data-mode="fill"><span class="ic">🀄</span><span><b>あなうめ</b><small>□に入る ことばを えらぶ（30問から10問）</small></span><span class="best" id="best-fill"></span></button>
+      <button class="mode" data-mode="mean"><span class="ic">💡</span><span><b>いみ当て</b><small>ことわざの いみを えらぶ（43こから10問）</small></span><span class="best" id="best-mean"></span></button>
+      <button class="mode" data-mode="mix"><span class="ic">🎲</span><span><b>ミックス</b><small>あなうめと いみ当てが まざって出る</small></span><span class="best" id="best-mix"></span></button>
+      <button class="mode" id="to-zukan"><span class="ic">📖</span><span><b>ことわざずかん</b><small id="zsmall">ぜんぶの ことわざと いみ</small></span></button>
+    </div>
+  </section>
+
+  <!-- プレイ -->
+  <section id="play" class="hide">
+    <div class="bar" style="margin-top:10px"><span id="qn">1 / 10問</span><span class="combo" id="combo"></span><span id="sc">せいかい 0</span></div>
+    <div class="prog"><i id="progbar" style="width:0"></i></div>
+    <div class="yomifuda">
+      <span class="qtype" id="qtype">あなうめ</span><span class="qhint" id="qhint"></span>
+      <div class="qtext mincho" id="qtext"></div>
+      <div class="yomi" id="qyomi"></div>
+    </div>
+    <div class="play-hero">
+      <svg class="mochi" id="mochi1" viewBox="0 0 140 120" aria-hidden="true"></svg>
+      <div class="bubble" id="say" aria-live="polite">どれかな？ ふだを えらんでね</div>
+    </div>
+    <div class="choices" id="choices"></div>
+    <div class="answer hide" id="answer"><b class="mincho" id="afull"></b><span class="ay" id="ayomi"></span><p id="amean"></p></div>
+    <div class="center hide" id="nextwrap" style="margin-top:14px"><button class="btn" id="next">つぎへ</button></div>
+  </section>
+
+  <!-- けっか -->
+  <section id="result" class="hide">
+    <div class="card center" style="margin-top:12px">
+      <svg class="mochi" id="mochi2" viewBox="0 0 140 120" aria-hidden="true" style="width:96px"></svg>
+      <div class="score" id="rscore">0<small>/10</small></div>
+      <div class="rank" id="rrank"></div>
+      <div class="lead" id="rmsg" style="margin:0"></div>
+      <ul class="miss" id="miss"></ul>
+    </div>
+    <div class="acts">
+      <button class="btn" id="again">もういちど</button>
+      <button class="btn sub" id="retry">まちがえた問題だけ</button>
+      <button class="btn sub" id="home2">モードをえらぶ</button>
+    </div>
+    <p class="center"><a class="back" href="../">← まなびの森へもどる</a></p>
+  </section>
+
+  <!-- ずかん -->
+  <section id="zukan" class="hide">
+    <h1>ことわざずかん</h1>
+    <p class="lead" id="zcount"></p>
+    <div class="meter"><i id="zbar" style="width:0"></i></div>
+    <div class="zlist" id="zlist"></div>
+    <div class="center" style="margin-top:16px"><button class="btn sub" id="zback">もどる</button></div>
+    <div class="center"><button class="reset" id="reset">きろくを リセット</button></div>
+  </section>
+</div>
+
+<script>
+{
+// [ことわざ, よみ, あなうめ問題(＿が□), こたえ, いみ]
+const D = [
+["果報は寝て待て","かほうは ねて まて","果報は＿待て","ねて","幸運は、あせらずに じっと待っていれば やってくる。"],
+["おぼれる者はわらをもつかむ","おぼれる ものは わらをも つかむ","おぼれる者は＿をもつかむ","わら","とても困っているときは、たよりにならないものにまで すがろうとする。"],
+["火中の栗を拾う","かちゅうの くりを ひろう","火中の＿を拾う","くり","自分のとくにならないのに、あえて人のために あぶないことをする。"],
+["河童の川流れ","かっぱの かわながれ","＿の川流れ","かっぱ","何かの名人でも、ゆだんして 時には失敗する。"],
+["聞くは一時の恥、聞かぬは一生の恥","きくは いっときの はじ、きかぬは いっしょうの はじ","聞くは一時の恥、＿は一生の恥","きかぬ","知らないことを聞くのは 少しのあいだ はずかしいが、聞かずにいると 一生知らないままになる。"],
+["九死に一生を得る","きゅうしに いっしょうを える","＿死に一生を得る","九","ほとんど助からないような あぶないところで、やっと助かる。"],
+["木を見て森を見ず","きを みて もりを みず","木を見て＿を見ず","もり","細かいところばかりに 気をとられて、全体が見えていない。"],
+["弘法筆を選ばず","こうぼう ふでを えらばず","弘法筆を＿","えらばず","名人は、どんな道具を使っても 上手にやりとげる。"],
+["転ばぬ先の杖","ころばぬ さきの つえ","転ばぬ先の＿","つえ","失敗しないように、前もって 用心しておくことが 大切。"],
+["山椒は小粒でもぴりりと辛い","さんしょうは こつぶでも ぴりりと からい","山椒は＿でもぴりりと辛い","こつぶ","体は小さくても、力や気力があって あなどれない。"],
+["三人寄れば文殊の知恵","さんにん よれば もんじゅの ちえ","＿人寄れば文殊の知恵","三","ふつうの人でも、三人集まって相談すれば よい知恵が出る。"],
+["捨てる神あれば拾う神あり","すてる かみ あれば ひろう かみ あり","捨てる神あれば＿神あり","ひろう","見はなす人がいても、助けてくれる人もいる。"],
+["棚からぼた餅","たなから ぼたもち","＿からぼた餅","たな","思いがけない 幸運が まいこむ。"],
+["ちりも積もれば山となる","ちりも つもれば やまと なる","ちりも積もれば＿となる","やま","小さなものでも、積み重なれば 大きなものになる。"],
+["灯台もと暗し","とうだい もと くらし","灯台もと＿","くらし","身近なことは、かえって 気づきにくい。"],
+["捕らぬ狸の皮算用","とらぬ たぬきの かわざんよう","捕らぬ＿の皮算用","たぬき","まだ手に入っていないものを 当てにして、計画を立てる。"],
+["飛んで火に入る夏の虫","とんで ひに いる なつの むし","飛んで火に入る夏の＿","むし","自分から あぶないところに 飛びこんでいく。"],
+["泣きっ面に蜂","なきっつらに はち","泣きっ面に＿","はち","悪いことの上に、さらに 悪いことが 重なる。"],
+["七転び八起き","ななころび やおき","七転び＿起き","八","何度失敗しても、あきらめずに 立ち上がる。"],
+["二階から目薬","にかいから めぐすり","二階から＿","めぐすり","思うようにいかず もどかしい。ききめがない。"],
+["二兎を追う者は一兎をも得ず","にとを おう ものは いっとをも えず","＿兎を追う者は一兎をも得ず","二","二つのことを 同時にやろうとすると、どちらも うまくいかない。"],
+["猫に小判","ねこに こばん","＿に小判","ねこ","ねうちがわからない人に よいものをあげても、むだになる。"],
+["寝耳に水","ねみみに みず","寝耳に＿","みず","思いがけない知らせに、とても おどろく。"],
+["能ある鷹は爪を隠す","のう ある たかは つめを かくす","能ある＿は爪を隠す","たか","本当に力のある人は、それを むやみに見せびらかさない。"],
+["花より団子","はなより だんご","花より＿","だんご","見た目の美しさより、じっさいに 役に立つものを えらぶ。"],
+["早起きは三文の得","はやおきは さんもんの とく","＿は三文の得","はやおき","朝早く起きると、何か よいことがある。"],
+["百聞は一見にしかず","ひゃくぶんは いっけんに しかず","百聞は＿にしかず","いっけん","何度も話を聞くより、一度 自分の目で見るほうが よくわかる。"],
+["仏の顔も三度","ほとけの かおも さんど","仏の顔も＿度","三","どんなにやさしい人でも、何度も ひどいことをされれば おこる。"],
+["蒔かぬ種は生えぬ","まかぬ たねは はえぬ","蒔かぬ＿は生えぬ","たね","何もしなければ、よい結果は 得られない。"],
+["焼け石に水","やけいしに みず","焼け石に＿","みず","少しの助けでは、ほとんど ききめがない。"],
+["一日の計は朝にあり、一年の計は元旦にあり","いちじつの けいは あさに あり、いちねんの けいは がんたんに あり","","","何事も はじめが大切。しっかり目標をもち、計画を立てて 実行しよう。"],
+["笑う門には福来たる","わらう かどには ふく きたる","","","つらいことがあっても、希望をもって がんばっていれば、しあわせが やってくる。"],
+["人のふり見てわがふり直せ","ひとの ふり みて わが ふり なおせ","","","人の行動を見て 自分をふり返り、悪いところを 直すように 心がける。"],
+["石橋をたたいて渡る","いしばしを たたいて わたる","","","用心を重ねて、物事を しんちょうに 行う。"],
+["後悔先に立たず","こうかい さきに たたず","","","してしまったことは、あとで くやんでも 取り返しがつかない。"],
+["好きこそ物の上手なれ","すきこそ ものの じょうずなれ","","","好きなことには 自然と熱中できるので、上達が早い。"],
+["思い立ったが吉日","おもいたったが きちじつ","","","やろうと決めたら、日をえらばずに すぐに始めたほうが よい。"],
+["親の心子知らず","おやの こころ こ しらず","","","親の愛情を知らずに、子どもは 好き勝手に ふるまうものだ。"],
+["壁に耳あり障子に目あり","かべに みみ あり しょうじに め あり","","","かくし事は もれやすいので、注意したほうがよい という いましめ。"],
+["帯に短したすきに長し","おびに みじかし たすきに ながし","","","中途半端で、何にも使えず 役に立たない。"],
+["海老で鯛を釣る","えびで たいを つる","","","少しの元手や努力で、大きな とくを する。"],
+["急がば回れ","いそがば まわれ","","","あぶない近道より、遠回りでも 確実な道を行くほうが 早く着く。"],
+["嘘つきは泥棒の始まり","うそつきは どろぼうの はじまり","","","平気でうそを つくようになると、やがて 悪いことも 平気でするようになる。"]
+].map((r,i)=>({ id:i, full:r[0], yomi:r[1], q:r[2], a:r[3], m:r[4] }));
+
+const NUMS = "一二三四五六七八九十".split("");
+const KEY = "kotowaza-karuta";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuf = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.random()*(i+1)|0; [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const fillable = D.filter(d => d.q);
+
+// きろく
+let rec = { got:{}, best:{} };
+try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && s.got) rec = { got:s.got, best:s.best || {} }; } catch(e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(rec)); } catch(e) {} };
+
+// 音
+let ac = null;
+const tone = (f, t, type="triangle", v=.12) => { try {
+  ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume();
+  const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = f;
+  g.gain.setValueAtTime(v, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + t);
+  o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + t);
+} catch(e) {} };
+const sTap = () => tone(660, .06, "sine", .08);
+const sOk = () => { tone(880, .14); setTimeout(() => tone(1320, .22), 110); };
+const sNg = () => tone(200, .35, "sawtooth", .07);
+const sClear = () => [523,659,784,1047].forEach((f,i) => setTimeout(() => tone(f, .25), i*120));
+
+// もちっこ（オリジナルキャラ）
+const BODY = '<ellipse cx="70" cy="112" rx="56" ry="7" fill="#0001"/><path d="M14 96 C10 52 40 22 70 22 C100 22 130 52 126 96 C126 108 112 110 70 110 C28 110 14 108 14 96Z" fill="#fff" stroke="#e3d6c0" stroke-width="2.5"/><path d="M22 98 C40 106 100 106 118 98 C120 104 110 108 70 108 C30 108 20 104 22 98Z" fill="#f1e8d8"/><ellipse cx="48" cy="42" rx="14" ry="7" fill="#fff" opacity=".95" transform="rotate(-25 48 42)"/>';
+const FACE = {
+  n:'<circle cx="54" cy="68" r="4.5" fill="#2f3a2f"/><circle cx="86" cy="68" r="4.5" fill="#2f3a2f"/><path d="M64 78 Q70 83 76 78" stroke="#2f3a2f" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="42" cy="80" rx="7" ry="4" fill="#f6b5b5"/><ellipse cx="98" cy="80" rx="7" ry="4" fill="#f6b5b5"/>',
+  h:'<path d="M47 70 Q54 61 61 70" stroke="#2f3a2f" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M79 70 Q86 61 93 70" stroke="#2f3a2f" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M61 77 Q70 90 79 77Z" fill="#e9724c"/><ellipse cx="40" cy="80" rx="8" ry="5" fill="#f39a9a"/><ellipse cx="100" cy="80" rx="8" ry="5" fill="#f39a9a"/>',
+  s:'<path d="M47 64 L60 69" stroke="#2f3a2f" stroke-width="3.5" stroke-linecap="round"/><path d="M93 64 L80 69" stroke="#2f3a2f" stroke-width="3.5" stroke-linecap="round"/><path d="M62 84 Q70 77 78 84" stroke="#2f3a2f" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M101 70 q4 8 0 11 q-4 -3 0 -11Z" fill="#7cc3f0"/>'
+};
+const mochi = (id, k, anim) => { const m = $(id); m.innerHTML = BODY + FACE[k]; m.classList.remove("hop","sag"); void m.getBoundingClientRect(); if (anim) m.classList.add(anim); };
+
+// 問題づくり
+function makeQ(d, type) {
+  if (type === "fill") {
+    const isNum = NUMS.includes(d.a);
+    const pool = isNum ? NUMS.filter(n => n !== d.a)
+      : shuf([...new Set(fillable.filter(x => !NUMS.includes(x.a) && x.a !== d.a).map(x => x.a))])
+          .sort((x,y) => Math.abs(x.length-d.a.length) - Math.abs(y.length-d.a.length)).slice(0, 8);
+    return { d, type, opts:shuf([d.a, ...shuf(pool).slice(0,3)]), ans:d.a };
+  }
+  const others = shuf(D.filter(x => x.id !== d.id)).slice(0,3).map(x => x.m);
+  return { d, type, opts:shuf([d.m, ...others]), ans:d.m };
+}
+function build(mode, list) {
+  const src = list || (mode === "fill" ? shuf(fillable).slice(0,10) : shuf(D).slice(0,10));
+  return src.map(d => makeQ(d, mode === "fill" ? "fill" : (mode === "mean" || !d.q) ? "mean" : (Math.random() < .5 ? "fill" : "mean")));
+}
+
+let S = null, lock = false;
+const show = id => ["home","play","result","zukan"].forEach(s => $(s).classList.toggle("hide", s !== id));
+
+function home() {
+  ["fill","mean","mix"].forEach(m => $("best-"+m).textContent = rec.best[m] != null ? `さいこう ${rec.best[m]}/10` : "");
+  const n = D.filter(d => rec.got[d.id]).length;
+  $("zsmall").textContent = `${D.length}こ中 ${n}こ ゲット`;
+  mochi("mochi0", "n");
+  show("home"); scrollTo(0,0);
+}
+function start(mode, list) {
+  S = { mode, qs:build(mode, list), i:0, ok:0, combo:0, res:[], full: !list };
+  show("play"); render(); scrollTo(0,0);
+}
+function render() {
+  const q = S.qs[S.i], N = S.qs.length, fill = q.type === "fill";
+  lock = false;
+  $("qn").textContent = `${S.i+1} / ${N}問`;
+  $("sc").textContent = `せいかい ${S.ok}`;
+  $("combo").textContent = S.combo >= 2 ? `🔥${S.combo}れんぞく` : "";
+  $("progbar").style.width = (S.i / N * 100) + "%";
+  $("qtype").textContent = fill ? "あなうめ" : "いみ当て";
+  $("qhint").textContent = fill ? "□に 入る ことばは？" : "この ことわざの いみは？";
+  $("qtext").innerHTML = fill ? esc(q.d.q).replace("＿", `<span class="bl">${"□".repeat(q.ans.length)}</span>`) : esc(q.d.full);
+  $("qyomi").textContent = fill ? "" : q.d.yomi;
+  $("say").textContent = "どれかな？ ふだを えらんでね";
+  mochi("mochi1", "n");
+  $("choices").className = "choices" + (fill ? "" : " imi");
+  $("choices").innerHTML = q.opts.map((o,k) => `<button class="ch${fill ? " mincho" : ""}" data-k="${k}"><span class="no">${k+1}</span>${esc(o)}</button>`).join("");
+  $("answer").classList.add("hide"); $("nextwrap").classList.add("hide");
+}
+function pick(k) {
+  if (lock || !S || $("play").classList.contains("hide")) return;
+  lock = true;
+  const q = S.qs[S.i], good = q.opts[k] === q.ans;
+  S.res.push(good);
+  if (good) { S.ok++; S.combo++; rec.got[q.d.id] = 1; save(); sOk(); } else { S.combo = 0; sNg(); }
+  document.querySelectorAll(".ch").forEach((b,j) => { b.disabled = true; b.classList.add(q.opts[j] === q.ans ? "ok" : j === k ? "ng" : "dim"); });
+  mochi("mochi1", good ? "h" : "s", good ? "hop" : "sag");
+  const cheer = ["やったね！","すごい！","せいかい！","さすが！"];
+  $("say").textContent = good ? (S.combo >= 3 ? `${S.combo}れんぞく！ もちっこも びっくり！` : cheer[Math.random()*4|0]) : "ざんねん… みどりの ふだが こたえだよ";
+  $("sc").textContent = `せいかい ${S.ok}`;
+  $("combo").textContent = S.combo >= 2 ? `🔥${S.combo}れんぞく` : "";
+  $("afull").textContent = q.d.full; $("ayomi").textContent = q.d.yomi; $("amean").textContent = q.d.m;
+  $("answer").classList.remove("hide");
+  $("next").textContent = S.i + 1 < S.qs.length ? "つぎへ" : "けっかを 見る";
+  // まちがえたときは 1びょう まってから つぎへ
+  setTimeout(() => { $("nextwrap").classList.remove("hide"); }, good ? 0 : 1000);
+}
+function next() {
+  sTap();
+  S.i++;
+  if (S.i >= S.qs.length) return result();
+  render(); scrollTo(0,0);
+}
+function result() {
+  const N = S.qs.length, r = S.ok / N;
+  if (S.full && N === 10 && (rec.best[S.mode] == null || S.ok > rec.best[S.mode])) { rec.best[S.mode] = S.ok; save(); }
+  $("rscore").innerHTML = `${S.ok}<small>/${N}</small>`;
+  $("rrank").textContent = r === 1 ? "🏆 ことわざ名人！" : r >= .8 ? "⭐ ことわざはかせ" : r >= .5 ? "ことわざ見ならい" : "まだまだ これから！";
+  $("rmsg").textContent = r === 1 ? "ぜんもん せいかい！ ちがう あそびかたにも ちょうせんしよう。" : "まちがえた ことわざを 見なおして、もういちど やってみよう。";
+  const miss = S.qs.filter((q,k) => !S.res[k]);
+  $("miss").innerHTML = miss.map(q => `<li><b class="mincho">${esc(q.d.full)}</b>${esc(q.d.m)}</li>`).join("");
+  $("retry").classList.toggle("hide", !miss.length);
+  mochi("mochi2", r >= .5 ? "h" : "s", r >= .5 ? "hop" : "sag");
+  if (r >= .8) sClear();
+  show("result"); scrollTo(0,0);
+}
+function zukan() {
+  const n = D.filter(d => rec.got[d.id]).length;
+  $("zcount").textContent = `${D.length}こ中 ${n}こ せいかい！（●が ついたもの）`;
+  $("zbar").style.width = (n / D.length * 100) + "%";
+  $("zlist").innerHTML = D.map(d => `<div class="z ${rec.got[d.id] ? "got" : "no-got"}"><i class="st"></i><b class="mincho">${esc(d.full)}</b><span class="zy">${esc(d.yomi)}</span><p>${esc(d.m)}</p></div>`).join("");
+  show("zukan"); scrollTo(0,0);
+}
+
+document.querySelectorAll(".mode[data-mode]").forEach(b => b.addEventListener("click", () => { sTap(); start(b.dataset.mode); }));
+$("to-zukan").addEventListener("click", () => { sTap(); zukan(); });
+$("choices").addEventListener("click", e => { const b = e.target.closest(".ch"); if (b) pick(+b.dataset.k); });
+$("next").addEventListener("click", next);
+$("again").addEventListener("click", () => { sTap(); start(S.mode); });
+$("retry").addEventListener("click", () => { sTap(); start(S.mode, shuf(S.qs.filter((q,k) => !S.res[k]).map(q => q.d))); });
+$("home2").addEventListener("click", () => { sTap(); home(); });
+$("zback").addEventListener("click", () => { sTap(); home(); });
+$("reset").addEventListener("click", () => {
+  const b = $("reset");
+  if (b.dataset.c) { rec = { got:{}, best:{} }; save(); delete b.dataset.c; b.textContent = "きろくを リセット"; zukan(); }
+  else { b.dataset.c = 1; b.textContent = "もういちど おすと リセットします"; }
+});
+document.addEventListener("keydown", e => {
+  if (/^[1-4]$/.test(e.key)) { const b = document.querySelectorAll(".ch")[+e.key-1]; if (b) pick(+e.key-1); }
+  else if (e.key === "Enter" && !$("nextwrap").classList.contains("hide") && !$("play").classList.contains("hide")) { e.preventDefault(); next(); }
+});
+home();
+}
+</script>
+</body>
+</html>
