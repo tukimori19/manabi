@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>九九スライム・合体バトル！（小2算数）｜まなびの森</title>
-<meta name="description" content="同じ数のスライムを指でなぞって合体！「3が8こで24」— かけ算のしくみを目で見て、モンスターをたおそう。">
-<meta property="og:title" content="九九スライム・合体バトル！（小2算数）">
-<meta property="og:description" content="同じ数のスライムを指でなぞって合体！ かけ算のしくみを目で見てモンスターをたおそう。">
+<title>九九もちっこ・合体バトル！（小2算数）｜まなびの森</title>
+<meta name="description" content="同じ数のもちっこを指でなぞって合体！「3が8こで24」— かけ算のしくみを目で見て、モンスターをたおそう。たくさん合体すると でかもちに 大きくなるよ。">
+<meta property="og:title" content="九九もちっこ・合体バトル！（小2算数）">
+<meta property="og:description" content="同じ数のもちっこを指でなぞって合体！ かけ算のしくみを目で見てモンスターをたおそう。">
 <meta property="og:type" content="article">
 <meta property="og:image" content="ogp.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -51,7 +51,12 @@
   .slime.pop svg { animation:spawn .4s ease-out; }
   svg.lasso { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
   .big { position:absolute; transform:translate(-50%, -50%); pointer-events:none; z-index:5; transition:top .45s cubic-bezier(.5,-0.4,.7,1); }
-  .big svg { width:100%; height:100%; }
+  .big svg { width:100%; height:100%; animation:spawn .35s ease-out; }
+  .big .tname { position:absolute; left:50%; bottom:-14px; transform:translateX(-50%); white-space:nowrap; background:#fff; color:#5b3f2a; border:2px solid #5b3f2a; border-radius:999px; padding:0 10px; font-size:.85rem; }
+  .tiers { display:flex; flex-wrap:wrap; gap:6px 2px; justify-content:center; }
+  .tiers span { width:24%; text-align:center; font-size:.68rem; font-weight:bold; color:#5b3f2a; line-height:1.25; }
+  .tiers i { display:block; height:44px; margin-bottom:2px; }
+  .tiers i svg { width:100%; height:100%; }
   .shout { position:absolute; left:50%; transform:translateX(-50%); font-size:2rem; font-weight:900; color:#fff; text-shadow:0 3px 0 #2f3570, 0 0 10px #2f3570; z-index:6; white-space:nowrap; animation:shout 1.2s forwards; pointer-events:none; }
   .acts { display:flex; gap:10px; justify-content:center; padding:0 10px 10px; }
   .acts .btn { margin-top:0; font-size:1.05rem; padding:9px 20px; }
@@ -110,12 +115,70 @@ const SND = {
   win:  () => [523, 659, 784, 1047].forEach((f, k) => beep(f, .3, 'triangle', .2, k * .12)),
 };
 
+// もちっこ（オリジナルキャラ）。こがたは かずの いろで そめる
+const OL = '#5b3f2a';
+const tint = (hex, a) => { const n = parseInt(hex.slice(1), 16), m = c => Math.round(c + (255 - c) * a); return `rgb(${m(n >> 16)},${m(n >> 8 & 255)},${m(n & 255)})`; };
 function slimeSVG(n, col) {
   const c = col || SLIME_COLORS[n] || '#f6c343';
-  return `<svg viewBox="0 0 60 54"><path d="M6 46 Q4 20 30 6 Q56 20 54 46 Q54 52 46 52 L14 52 Q6 52 6 46z" fill="${c}" stroke="#0003" stroke-width="2"/>
-    <ellipse cx="20" cy="18" rx="6" ry="3" fill="#fff8" transform="rotate(-30 20 18)"/>
-    <circle cx="22" cy="30" r="3" fill="#222"/><circle cx="38" cy="30" r="3" fill="#222"/>
-    <text x="30" y="47" text-anchor="middle" font-size="${n > 9 ? 13 : 16}" font-weight="900" fill="#fff" stroke="#0005" stroke-width="2.5" paint-order="stroke">${n}</text></svg>`;
+  return `<svg viewBox="0 0 60 54"><path d="M6 44 C6 18 18 8 30 8 C42 8 54 18 54 44 Q54 51 47 51 L13 51 Q6 51 6 44Z" fill="${tint(c, .72)}" stroke="${OL}" stroke-width="2.6"/>
+    <ellipse cx="41" cy="15" rx="4" ry="2.2" fill="#d9b27a" stroke="${OL}" stroke-width="1.2" transform="rotate(-15 41 15)"/>
+    <circle cx="22" cy="27" r="2.6" fill="${OL}"/><circle cx="38" cy="27" r="2.6" fill="${OL}"/><path d="M28 31 Q30 33.5 32 31" stroke="${OL}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <ellipse cx="16" cy="32" rx="4" ry="2.3" fill="#f7a8b8" opacity=".8"/><ellipse cx="44" cy="32" rx="4" ry="2.3" fill="#f7a8b8" opacity=".8"/>
+    <text x="30" y="47" text-anchor="middle" font-size="${n > 9 ? 14 : 17}" font-weight="900" fill="${c}" stroke="#fff" stroke-width="3" paint-order="stroke">${n}</text></svg>`;
+}
+
+// がったい した もちっこ：がったいした かず（2〜9こ）で 7だんかいに そだつ
+const TIERS = ['ちびもち', 'ふっくらもち', 'もちもちもち', 'おおきなもち', 'どっしりもち', 'かがみもち級', 'でかもち'];
+const tierOf = n => Math.min(6, Math.max(0, n - 2));
+function bigMochiSVG(t) {
+  // t: 0〜6。からだの はば・たかさ（viewBox 140×130、した 120）
+  const W = [62, 96, 90, 100, 112, 104, 112][t], H = [62, 58, 72, 76, 72, 78, 92][t];
+  const cx = 70, b = 120, l = cx - W / 2, r = cx + W / 2, top = b - H;
+  const body = `<path d="M${l} ${b - 10} C${l} ${top + H * .25} ${l + W * .18} ${top} ${cx} ${top} C${r - W * .18} ${top} ${r} ${top + H * .25} ${r} ${b - 10} Q${r} ${b} ${r - 10} ${b} L${l + 10} ${b} Q${l} ${b} ${l} ${b - 10}Z" fill="#fffaf0" stroke="${OL}" stroke-width="4"/>
+    <path d="M${l + 12} ${b - 8} Q${cx} ${b - 3} ${r - 12} ${b - 8}" stroke="#ddd0b8" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <ellipse cx="${cx + W * .22}" cy="${top + 7}" rx="${5 + t * .4}" ry="3" fill="#d9b27a" stroke="${OL}" stroke-width="1.6" transform="rotate(-12 ${cx + W * .22} ${top + 7})"/>`;
+  const ey = top + H * .5, ex = W * .2;
+  const cheeks = `<ellipse cx="${cx - ex - 8}" cy="${ey + 8}" rx="${6 + (t === 1 ? 3 : 0)}" ry="4" fill="#f7a8b8" opacity=".85"/><ellipse cx="${cx + ex + 8}" cy="${ey + 8}" rx="${6 + (t === 1 ? 3 : 0)}" ry="4" fill="#f7a8b8" opacity=".85"/>`;
+  const dotEyes = `<circle cx="${cx - ex}" cy="${ey}" r="3.6" fill="${OL}"/><circle cx="${cx + ex}" cy="${ey}" r="3.6" fill="${OL}"/><circle cx="${cx - ex + 1.2}" cy="${ey - 1.2}" r="1.1" fill="#fff"/><circle cx="${cx + ex + 1.2}" cy="${ey - 1.2}" r="1.1" fill="#fff"/>`;
+  const arcEyes = `<path d="M${cx - ex - 7} ${ey + 2} Q${cx - ex} ${ey - 7} ${cx - ex + 7} ${ey + 2}" stroke="${OL}" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M${cx + ex - 7} ${ey + 2} Q${cx + ex} ${ey - 7} ${cx + ex + 7} ${ey + 2}" stroke="${OL}" stroke-width="3.4" fill="none" stroke-linecap="round"/>`;
+  const smile = `<path d="M${cx - 4} ${ey + 6} Q${cx} ${ey + 10} ${cx + 4} ${ey + 6}" stroke="${OL}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+  const wMouth = `<path d="M${cx - 7} ${ey + 5} Q${cx - 3.5} ${ey + 10} ${cx} ${ey + 5} Q${cx + 3.5} ${ey + 10} ${cx + 7} ${ey + 5}" stroke="${OL}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+  const openMouth = `<path d="M${cx - 5} ${ey + 5} Q${cx} ${ey + 13} ${cx + 5} ${ey + 5}Z" fill="#e9724c" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/>`;
+  const ears = `<path d="M${l + 3} ${b - 34} q-12 2 -10 14 q2 8 10 6" fill="#fffaf0" stroke="${OL}" stroke-width="3.5"/><path d="M${r - 3} ${b - 34} q12 2 10 14 q-2 8 -10 6" fill="#fffaf0" stroke="${OL}" stroke-width="3.5"/>`;
+  let deco = '', front = '', face = '';
+  if (t === 0) { // ちびもち：ふたばの め
+    deco = `<path d="M${cx} ${top + 1} q1 -9 -1 -14" stroke="#4f9a5a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M${cx - 1} ${top - 12} q-12 -8 -18 0 q9 6 18 0z" fill="#7cc36a" stroke="#4f9a5a" stroke-width="1.6"/><path d="M${cx - 1} ${top - 12} q12 -10 18 -2 q-9 7 -18 2z" fill="#7cc36a" stroke="#4f9a5a" stroke-width="1.6"/>`;
+    face = dotEyes + smile;
+  } else if (t === 1) { // ふっくらもち：ぷるぷる
+    deco = `<path d="M${l - 12} ${top + 8} q-4 6 0 12 M${r + 12} ${top + 8} q4 6 0 12" stroke="${OL}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+    face = arcEyes + wMouth;
+  } else if (t === 2) { // もちもちもち：ゆらゆら
+    deco = ears + `<path d="M${l - 18} ${b - 52} v26 M${l - 12} ${b - 56} v32 M${r + 12} ${b - 56} v32 M${r + 18} ${b - 52} v26" stroke="#8a7a6a" stroke-width="2" stroke-linecap="round"/>`;
+    face = arcEyes + openMouth;
+  } else if (t === 3) { // おおきなもち：はちまき
+    const hy = top + 16;
+    deco = ears; front = `<path d="M${l + 6} ${hy} Q${cx} ${hy - 8} ${r - 6} ${hy} L${r - 4} ${hy + 10} Q${cx} ${hy + 2} ${l + 4} ${hy + 10}Z" fill="#fff" stroke="${OL}" stroke-width="3"/>
+      <circle cx="${cx}" cy="${hy + 1}" r="2.6" fill="#e74c3c"/><path d="M${r - 6} ${hy + 4} l16 -8 l-2 9z M${r - 6} ${hy + 6} l14 8 l2 -8z" fill="#fff" stroke="${OL}" stroke-width="2.6" stroke-linejoin="round"/>`;
+    face = dotEyes + openMouth;
+  } else if (t === 4) { // どっしりもち：きりっと＋しめなわ
+    const ry = b - 22;
+    let rope = ''; for (let x = l + 6; x < r - 6; x += 7) rope += `<path d="M${x} ${ry + 1} l5 8" stroke="#a8864f" stroke-width="2"/>`;
+    deco = ears; front = `<rect x="${l + 1}" y="${ry}" width="${W - 2}" height="11" rx="5" fill="#e8d3a0" stroke="${OL}" stroke-width="2.6"/>${rope}
+      ${[-.3, 0, .3].map(k => `<path d="M${cx + W * k - 5} ${ry + 11} h10 l-3 6 h4 l-6 8 l1 -6 h-4z" fill="#fff" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/>`).join('')}`;
+    face = `<path d="M${cx - ex - 9} ${ey - 9} l13 5 M${cx + ex + 9} ${ey - 9} l-13 5" stroke="${OL}" stroke-width="3.6" stroke-linecap="round"/>` + dotEyes + smile;
+  } else if (t === 5) { // かがみもち級：うえに ちいさい もち と みかん
+    deco = ears + `<path d="M${cx - 34} ${top + 4} C${cx - 34} ${top - 22} ${cx - 18} ${top - 30} ${cx} ${top - 30} C${cx + 18} ${top - 30} ${cx + 34} ${top - 22} ${cx + 34} ${top + 4}Z" fill="#fffaf0" stroke="${OL}" stroke-width="3.6"/>
+      <path d="M${cx - 34} ${top + 4} h68" stroke="${OL}" stroke-width="3.6" stroke-linecap="round"/>
+      <circle cx="${cx}" cy="${top - 40}" r="11" fill="#f39c12" stroke="${OL}" stroke-width="2.6"/><path d="M${cx} ${top - 51} q6 -6 12 -2 q-6 5 -12 2z" fill="#4f9a5a"/>`;
+    face = arcEyes + wMouth;
+  } else { // でかもち：おうかん
+    const cy = top - 2;
+    deco = ears; front = `<path d="M${cx - 26} ${cy} l-4 -26 l14 12 l16 -22 l16 22 l14 -12 l-4 26z" fill="#ffd43b" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="${cx - 14}" cy="${cy - 8}" r="3" fill="#e74c3c"/><circle cx="${cx}" cy="${cy - 9}" r="3.4" fill="#4aa3ff"/><circle cx="${cx + 14}" cy="${cy - 8}" r="3" fill="#e74c3c"/>
+      <path d="M${cx + 36} ${cy - 18} l3 6 l6 1 l-5 4 l1 6 l-5 -3 l-5 3 l1 -6 l-5 -4 l6 -1z" fill="#ffd43b" stroke="${OL}" stroke-width="1.6"/>`;
+    face = arcEyes + openMouth;
+  }
+  return `<svg viewBox="0 0 140 130" style="overflow:visible">${deco}${body}${cheeks}${face}${front}</svg>`;
 }
 function enemySVG(e) {
   return `<svg viewBox="0 0 100 90"><path d="M24 30 L14 6 L38 24z M76 30 L86 6 L62 24z" fill="#fff3c4" stroke="#0004" stroke-width="2"/>
@@ -129,9 +192,10 @@ function enemySVG(e) {
 function showMenu() {
   const pr = getProg();
   app.innerHTML = `<div class="wrap"><a class="back" href="../">← まなびの森へもどる</a>
-    <h1>🟢 九九スライム・合体バトル！</h1>
-    <div class="box">おなじ数のスライムを、指で <b>なぞって</b> えらぼう（タップでも えらべるよ）。<br>「がったい！」で 合体して、モンスターに体当たり！<br>
-      たとえば「3」のスライムを 8ひき えらぶと <b>3×8＝24</b> のパワーになるよ。</div>
+    <h1>🍡 九九もちっこ・合体バトル！</h1>
+    <div class="box">おなじ数の もちっこを、指で <b>なぞって</b> えらぼう（タップでも えらべるよ）。<br>「がったい！」で 合体して、モンスターに体当たり！<br>
+      たとえば「3」の もちっこを 8こ えらぶと <b>3×8＝24</b> のパワーになるよ。</div>
+    <div class="box"><h2>がったいすると…</h2><div class="tiers">${TIERS.map((t, i) => `<span><i>${bigMochiSVG(i)}</i>${i === 6 ? "8〜9" : i + 2}こ<br>${t}</span>`).join('')}</div></div>
     <div class="box"><h2>モード</h2><div class="opt">
       <button class="${easy ? 'on' : ''}" onclick="easy=true;showMenu()">かんたん<small>「3×8 の こうげき」と しきが でる</small></button>
       <button class="${easy ? '' : 'on'}" onclick="easy=false;showMenu()">ふつう<small>「こうげき力 24」だけ でる</small></button></div></div>
@@ -172,7 +236,7 @@ function makeTarget() {
 
 function nextEnemy() {
   const boss = G.beaten >= ENEMY_N;
-  // ごちゃまぜは てきごとに スライムが かわる
+  // ごちゃまぜは てきごとに もちっこが かわる
   if (!G.kinds || !G.st.kinds) { G.kinds = pickKinds(); resetSlimes(); }
   const e = boss ? { name:"キングデーモン", c:"#2d3436" } : ENEMIES[rnd(ENEMIES.length)];
   G.enemy = { e, boss, hp: boss ? BOSS_HP : 1, t: makeTarget() };
@@ -192,13 +256,13 @@ function drawEnemy() {
     <div class="enemy ${E.boss ? 'boss' : ''}" id="enemy">${enemySVG(E.e)}</div>`;
 }
 
-// ---------- スライム ----------
+// ---------- もちっこ ----------
 function resetSlimes() {
   G.slimes.forEach(s => s.el.remove()); G.slimes = [];
   const f = document.getElementById('field');
   f.querySelectorAll('.zone').forEach(z => z.remove());
   G.kinds.forEach((k, side) => {
-    const z = document.createElement('div'); z.className = 'zone'; z.style[side ? 'right' : 'left'] = '8px'; z.textContent = `${k}の スライム`; f.appendChild(z);
+    const z = document.createElement('div'); z.className = 'zone'; z.style[side ? 'right' : 'left'] = '8px'; z.textContent = `${k}の もちっこ`; f.appendChild(z);
     for (let i = 0; i < PER_KIND; i++) spawn(k, side);
   });
 }
@@ -236,7 +300,7 @@ function setupLasso() {
   const add = s => {
     if (!s || picked.has(s)) return;
     const k = [...picked][0]?.k;
-    if (k !== undefined && s.k !== k) { setInfo(`<span class="ng">「${k}」の スライムだけ えらべるよ</span>`); return; }
+    if (k !== undefined && s.k !== k) { setInfo(`<span class="ng">「${k}」の もちっこだけ えらべるよ</span>`); return; }
     picked.add(s); s.el.classList.add('in'); live();
   };
   f.addEventListener('pointerdown', ev => {
@@ -249,7 +313,7 @@ function setupLasso() {
     if (Math.hypot(p[0] - l[0], p[1] - l[1]) < 4) return;
     moved = true; pts.push(p);
     path.setAttribute('d', 'M' + pts.map(q => q.join(',')).join(' L'));
-    add(startHit); add(near(p));          // なぞった スライムを えらぶ
+    add(startHit); add(near(p));          // なぞった もちっこを えらぶ
   });
   const up = () => {
     if (!pts) return;
@@ -269,9 +333,9 @@ function setupLasso() {
 function clearPick() { picked.forEach(s => s.el.classList.remove('in')); picked = new Set(); live(); }
 function live() {
   const n = picked.size, btn = document.getElementById('go');
-  if (btn) { btn.disabled = !n; btn.textContent = n ? `がったい！（${n}ひき）` : 'がったい！'; }
-  if (!n) return setInfo('おなじ数の スライムを ゆびで なぞって えらぼう');
-  setInfo(`<span class="live">「${[...picked][0].k}」の スライムが ${n}ひき</span>`);
+  if (btn) { btn.disabled = !n; btn.textContent = n ? `がったい！（${n}こ）` : 'がったい！'; }
+  if (!n) return setInfo('おなじ数の もちっこを ゆびで なぞって えらぼう');
+  setInfo(`<span class="live">「${[...picked][0].k}」の もちっこが ${n}こ</span>`);
 }
 function goMerge() { if (G.busy || !picked.size) return; const s = [...picked]; picked = new Set(); attack(s); }
 function setInfo(h) { document.getElementById('info').innerHTML = h; }
@@ -279,7 +343,7 @@ function setInfo(h) { document.getElementById('info').innerHTML = h; }
 // ---------- こうげき ----------
 function attack(s) {
   const kinds = [...new Set(s.map(x => x.k))];
-  if (kinds.length > 1) { SND.ng(); return setInfo('<span class="ng">おなじ数の スライムだけを えらぼう！</span>'); }
+  if (kinds.length > 1) { SND.ng(); return setInfo('<span class="ng">おなじ数の もちっこだけを えらぼう！</span>'); }
   const k = kinds[0], n = s.length, v = k * n, t = G.enemy.t;
   G.busy = true;
   const f = document.getElementById('field');
@@ -290,10 +354,10 @@ function attack(s) {
   setTimeout(() => {
     s.forEach(x => x.el.remove());
     G.slimes = G.slimes.filter(x => !s.includes(x));
-    const size = Math.min(150, 50 + n * 10);
+    const tr = tierOf(n), size = Math.min(160, 70 + n * 10);
     const big = document.createElement('div'); big.className = 'big';
     Object.assign(big.style, { left:cx + 'px', top:cy + 'px', width:size + 'px', height:size * .9 + 'px' });
-    big.innerHTML = slimeSVG(v, SLIME_COLORS[k]); f.appendChild(big);
+    big.innerHTML = bigMochiSVG(tr) + `<b class="tname" style="border-color:${SLIME_COLORS[k]}">${v}・${TIERS[tr]}</b>`; f.appendChild(big);
     const sh = document.createElement('div'); sh.className = 'shout'; sh.style.top = Math.max(10, cy - size) + 'px';
     sh.textContent = `${k} × ${n} ＝ ${v}！`; f.appendChild(sh);
     const ok = v === t.v;
@@ -303,7 +367,7 @@ function attack(s) {
         sh.remove();
         if (ok) { big.remove(); hitEnemy(k, n); }
         else { big.remove(); miss(k, n, v); }
-        // スライムを ほじゅう
+        // もちっこを ほじゅう
         const side = G.kinds.indexOf(k);
         if (G.st.kinds || side >= 0) for (let i = G.slimes.filter(x => x.k === k).length; i < PER_KIND; i++) spawn(k, side);
       }, 480);
