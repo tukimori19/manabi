@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>百ます計算（小2算数）｜まなびの森</title>
+<meta name="description" content="たし算・ひき算・かけ算の百ます計算。25ます・50ます・100ますから えらべて、タイムと じこベストを きろく。左ききモードと いんさつ用プリント（こたえつき）も あるよ。">
+<meta property="og:title" content="百ます計算（小2算数）">
+<meta property="og:description" content="たし算・ひき算・かけ算の百ます計算。タイムをはかって、じこベストをめざそう！ いんさつ用プリントもつくれるよ。">
+<meta property="og:type" content="article">
+<meta property="og:image" content="ogp.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root { --ink:#2f3a2f; --sub:#7a8577; --accent:#e9724c; --navy:#2f3570; --leaf:#4f9a5a; --gold:#ffd43b; --red:#d9534f; --line:#c9bfa6; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; }
+  body { font-family:"Hiragino Maru Gothic ProN","M PLUS Rounded 1c","Noto Sans JP",sans-serif; background:#fdf8ee; color:var(--ink); user-select:none; -webkit-user-select:none; touch-action:manipulation; }
+  .wrap { max-width:560px; margin:0 auto; padding:12px 16px 28px; }
+  .back { color:var(--leaf); text-decoration:none; font-weight:bold; }
+  h1 { color:var(--navy); margin:10px 0 4px; font-size:1.55rem; }
+  .lead { color:var(--sub); font-size:.92rem; line-height:1.6; margin:0 0 12px; }
+  .btn { border:none; background:var(--accent); color:#fff; font:inherit; font-weight:bold; font-size:1.1rem; padding:12px 28px; border-radius:999px; cursor:pointer; box-shadow:0 4px 0 #b9532f; }
+  .btn:active { transform:translateY(2px); box-shadow:0 2px 0 #b9532f; }
+  .btn.sub { background:#fff; color:var(--navy); box-shadow:0 4px 0 #d8d2c0; }
+  .btn.big { font-size:1.3rem; padding:14px 40px; }
+  .center { text-align:center; }
+  .hide { display:none !important; }
+  .card { background:#fff; border-radius:16px; padding:14px; box-shadow:0 3px 0 #e6dcc6; margin-bottom:12px; }
+  .card h2 { margin:0 0 10px; font-size:1rem; color:var(--navy); }
+
+  /* もちっこ */
+  .hero { display:flex; align-items:center; gap:12px; background:#fff; border-radius:16px; padding:10px 14px; box-shadow:0 3px 0 #e6dcc6; margin-bottom:12px; }
+  .mochi { width:80px; flex:none; transform-origin:50% 100%; }
+  .mochi.hop { animation:hop .5s; }
+  @keyframes hop { 30% { transform:translateY(-12px) scale(1.04,.96); } 60% { transform:scale(1.08,.9); } }
+  .bubble { font-weight:bold; line-height:1.6; font-size:.95rem; }
+
+  /* えらぶ */
+  .seg { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .seg button { border:none; font:inherit; font-weight:bold; background:#f5efe0; color:var(--ink); border-radius:12px; padding:10px 4px; cursor:pointer; box-shadow:0 3px 0 #ddd3bb; line-height:1.3; }
+  .seg button small { display:block; font-size:.72rem; color:var(--sub); font-weight:bold; }
+  .seg button.on { background:var(--navy); color:#fff; box-shadow:0 3px 0 #1d2150; }
+  .seg button.on small { color:#d6d9ff; }
+  .seg .sym { font-size:1.5rem; display:block; }
+  .row2 { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:12px; font-weight:bold; font-size:.92rem; }
+  .toggle { border:none; font:inherit; font-weight:bold; border-radius:999px; padding:7px 14px; background:#f5efe0; color:var(--sub); cursor:pointer; }
+  .toggle.on { background:var(--leaf); color:#fff; }
+  .best { display:flex; justify-content:space-between; align-items:baseline; font-weight:bold; }
+  .best .t { font-size:1.6rem; color:var(--accent); }
+  .hist { display:flex; align-items:flex-end; gap:5px; height:80px; margin-top:8px; border-bottom:2px solid #eee3cc; }
+  .hist div { flex:1; background:#b9dcbf; border-radius:5px 5px 0 0; position:relative; min-height:4px; }
+  .hist div.pb { background:var(--accent); }
+  .hist div span { position:absolute; top:-16px; left:50%; transform:translateX(-50%); font-size:.6rem; color:var(--sub); white-space:nowrap; }
+  .empty { color:var(--sub); font-size:.85rem; }
+  .startrow { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin:16px 0 8px; }
+
+  /* プレイ */
+  .bar { display:flex; justify-content:space-between; align-items:center; font-weight:bold; gap:8px; }
+  .bar .time { font-size:1.35rem; color:var(--navy); font-variant-numeric:tabular-nums; }
+  .quit { border:none; background:#fff; font:inherit; font-weight:bold; color:var(--sub); border-radius:999px; padding:6px 12px; box-shadow:0 2px 0 #e6dcc6; cursor:pointer; }
+  .miss { color:var(--red); font-size:.9rem; }
+  .formula { display:flex; align-items:center; justify-content:center; gap:10px; background:#fff; border-radius:16px; box-shadow:0 3px 0 #e6dcc6; margin:8px 0; padding:6px 10px; font-weight:900; font-size:2.3rem; color:var(--navy); min-height:66px; font-variant-numeric:tabular-nums; }
+  .formula .ans { min-width:84px; height:52px; border-radius:12px; background:#fff8df; border:3px solid var(--gold); display:grid; place-items:center; color:var(--accent); }
+  .formula.shake { animation:shake .35s; }
+  .formula.shake .ans { border-color:var(--red); background:#ffe3db; }
+  @keyframes shake { 20%,60% { transform:translateX(-8px); } 40%,80% { transform:translateX(8px); } }
+  .hint { text-align:center; color:var(--red); font-weight:bold; font-size:.9rem; min-height:1.3em; }
+
+  .grid { display:grid; gap:1px; background:var(--line); border:2px solid var(--navy); border-radius:6px; overflow:hidden; margin:0 auto; font-variant-numeric:tabular-nums; }
+  .grid div { background:#fff; display:grid; place-items:center; font-weight:bold; aspect-ratio:1; font-size:clamp(.72rem, 3.4vw, 1rem); color:var(--ink); }
+  .grid .h { background:#e9eefc; color:var(--navy); font-weight:900; }
+  .grid .op { background:var(--navy); color:#fff; }
+  .grid .hl { background:var(--gold); }
+  .grid .cur { background:#fff8df; box-shadow:inset 0 0 0 3px var(--accent); }
+  .grid .done { color:var(--leaf); }
+  .grid .helped { background:#ffe9c7; color:#b9532f; }
+  .grid .wrong { background:#ffe3db; color:var(--red); }
+
+  .pad { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:10px; }
+  .pad button { border:none; font:inherit; font-weight:900; font-size:1.6rem; height:54px; border-radius:14px; background:#fff; color:var(--navy); box-shadow:0 4px 0 #d8d2c0; cursor:pointer; }
+  .pad button:active { transform:translateY(2px); box-shadow:0 2px 0 #d8d2c0; }
+  .pad .del { font-size:1rem; color:var(--sub); }
+  .pad .ok { background:var(--leaf); color:#fff; font-size:1.05rem; box-shadow:0 4px 0 #377a42; }
+
+  .count { position:fixed; inset:0; display:grid; place-items:center; background:#fdf8eecc; font-size:6rem; font-weight:900; color:var(--accent); z-index:10; }
+
+  /* けっか */
+  .score { font-size:3rem; font-weight:900; color:var(--accent); line-height:1; font-variant-numeric:tabular-nums; }
+  .stars { font-size:2rem; letter-spacing:4px; margin:6px 0; }
+  .newbest { display:inline-block; background:var(--accent); color:#fff; border-radius:999px; padding:3px 12px; font-weight:bold; font-size:.9rem; animation:hop .6s 2; }
+  .stat { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:10px; font-size:.8rem; color:var(--sub); font-weight:bold; }
+  .stat b { display:block; font-size:1.2rem; color:var(--navy); }
+  .legend { font-size:.78rem; color:var(--sub); margin-top:6px; }
+  .legend i { display:inline-block; width:12px; height:12px; border-radius:3px; vertical-align:-2px; margin:0 3px 0 8px; }
+
+  /* プリント */
+  .sheet { background:#fff; color:#000; padding:16px; margin:0 auto 14px; box-shadow:0 3px 0 #e6dcc6; border-radius:8px; }
+  .sheet h3 { margin:0 0 6px; font-size:1.1rem; display:flex; justify-content:space-between; align-items:baseline; gap:8px; flex-wrap:wrap; }
+  .sheet .meta { display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px 12px; font-size:.85rem; margin:0 0 8px; }
+  .sheet .grid { border:2px solid #000; border-right-width:1px; border-bottom-width:1px; background:none; gap:0; border-radius:0; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .sheet .grid div { color:#000; border-right:1px solid #000; border-bottom:1px solid #000; }
+  .sheet .grid .h { background:#eee; color:#000; }
+  .sheet .grid .op { background:#000; color:#fff; }
+  .sheet .grid .ansc { color:#c0392b; }
+  @media print {
+    @page { size:A4 portrait; margin:14mm; }
+    body { background:#fff; }
+    .noprint { display:none !important; }
+    .wrap { max-width:none; padding:0; }
+    .sheet { box-shadow:none; border-radius:0; padding:0; width:170mm; margin:0 auto; page-break-after:always; }
+    .sheet:last-child { page-break-after:auto; }
+    .sheet h3 { font-size:16pt; margin-bottom:6mm; }
+    .sheet .meta { font-size:12pt; margin-bottom:5mm; }
+    .sheet .grid div { font-size:15pt; }
+  }
+  .credit { color:var(--sub); font-size:.75rem; text-align:center; margin-top:18px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="noprint"><a class="back" href="../">← まなびの森へもどる</a></div>
+
+  <!-- メニュー -->
+  <section id="menu">
+    <h1>百ます計算</h1>
+    <p class="lead">たての かずと よこの かずを けいさんして、ますを うめよう。タイムを はかって じこベストを めざそう！</p>
+    <div class="hero"><svg class="mochi" id="m1" viewBox="0 0 140 120"></svg><div class="bubble" id="say1">きょうは どれに する？<br>まずは 25ますから ためしてみよう！</div></div>
+
+    <div class="card">
+      <h2>① けいさんの しゅるい</h2>
+      <div class="seg" id="opSel">
+        <button data-v="add"><span class="sym">＋</span>たし算</button>
+        <button data-v="sub"><span class="sym">－</span>ひき算</button>
+        <button data-v="mul"><span class="sym">×</span>かけ算</button>
+      </div>
+      <h2 style="margin-top:14px">② ますの かず</h2>
+      <div class="seg" id="sizeSel">
+        <button data-v="25">25ます<small>5×5 はじめて</small></button>
+        <button data-v="50">50ます<small>5×10 なれてきた</small></button>
+        <button data-v="100">100ます<small>10×10 ほんばん</small></button>
+      </div>
+      <div class="row2">
+        <span>✋ 左ききモード<br><small style="color:var(--sub);font-size:.75rem">たての かずが 右に でるよ</small></span>
+        <button class="toggle" id="lefty">オフ</button>
+      </div>
+    </div>
+
+    <div class="startrow">
+      <button class="btn big" id="go">スタート！</button>
+    </div>
+
+    <div class="card">
+      <div class="best"><span id="bestLabel">じこベスト</span><span class="t" id="bestTime">--</span></div>
+      <div id="histBox"></div>
+    </div>
+
+    <div class="card">
+      <h2>🖨️ いんさつ用プリント</h2>
+      <p class="lead" style="margin:0 0 10px">①②で えらんだ もんだいを、A4の プリント（こたえつき）にできます。おうちや 学校で つかえます。</p>
+      <div class="center"><button class="btn sub" id="toPrint">プリントを つくる</button></div>
+    </div>
+  </section>
+
+  <!-- プレイ -->
+  <section id="play" class="hide">
+    <div class="bar">
+      <button class="quit" id="quit">✕ やめる</button>
+      <span class="miss" id="miss"></span>
+      <span id="prog">0/100</span>
+      <span class="time" id="time">0:00</span>
+    </div>
+    <div class="formula" id="formula"><span id="fa"></span><span id="fop"></span><span id="fb"></span><span>＝</span><span class="ans" id="fans"></span></div>
+    <div class="hint" id="hint"></div>
+    <div class="grid" id="grid"></div>
+    <div class="pad" id="pad"></div>
+  </section>
+
+  <!-- けっか -->
+  <section id="result" class="hide">
+    <div class="card center">
+      <svg class="mochi" id="m2" viewBox="0 0 140 120" style="width:90px"></svg>
+      <div id="rTitle" style="font-weight:bold;color:var(--navy)"></div>
+      <div class="score" id="rTime"></div>
+      <div class="stars" id="rStars"></div>
+      <div id="rNew"></div>
+      <div class="stat">
+        <div>まちがい<b id="rMiss"></b></div>
+        <div>ヒント<b id="rHelp"></b></div>
+        <div>じこベスト<b id="rBest"></b></div>
+      </div>
+      <p class="lead" id="rMsg" style="margin:10px 0 0"></p>
+    </div>
+    <div class="card">
+      <h2>ふりかえり</h2>
+      <div class="grid" id="rGrid"></div>
+      <div class="legend"><i style="background:#ffe3db"></i>まちがえた<i style="background:#ffe9c7"></i>ヒントを見た</div>
+    </div>
+    <div class="startrow">
+      <button class="btn" id="again">もういちど</button>
+      <button class="btn sub" id="toMenu">メニューへ</button>
+    </div>
+    <p class="center"><a class="back" href="../">← まなびの森へもどる</a></p>
+  </section>
+
+  <!-- プリント -->
+  <section id="print" class="hide">
+    <div class="noprint">
+      <h1>いんさつ用プリント</h1>
+      <p class="lead">1まい目が もんだい、2まい目が こたえです。スマホからは「きょうゆう → プリント」でも いんさつできます。</p>
+      <div class="startrow">
+        <button class="btn" id="doPrint">🖨️ いんさつする</button>
+        <button class="btn sub" id="reroll">べつの もんだい</button>
+      </div>
+    </div>
+    <div id="sheets"></div>
+    <div class="startrow noprint"><button class="btn sub" id="printBack">メニューへ</button></div>
+  </section>
+
+  <p class="credit noprint">百ます計算は、元小学校教員の自作教材をもとに作り直しました。</p>
+</div>
+<div class="count hide" id="count"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const KEY = "hyakumasu";
+const OPS = { add:{ s:"＋", name:"たし算", f:(a,b)=>a+b }, sub:{ s:"－", name:"ひき算", f:(a,b)=>a-b }, mul:{ s:"×", name:"かけ算", f:(a,b)=>a*b } };
+// めやすタイム（びょう）：100ますの きじゅん。ますが少ないときは わりあいで。
+const TARGET = { add:150, sub:210, mul:180 };
+const target = (op, size) => Math.round(TARGET[op] * size / 100 + (size < 100 ? 10 : 0));
+
+let st = { op:"add", size:25, lefty:false };
+let rec = {};   // rec[op+size] = { best: ms, hist:[ms...] }
+try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s) { if (s.rec) rec = s.rec; if (s.st) st = Object.assign(st, s.st); } } catch(e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ rec, st })); } catch(e) {} };
+
+// 音
+let ac;
+const tone = (f, t = .15, type = "sine", v = .12) => { try {
+  ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume();
+  const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = f;
+  g.gain.setValueAtTime(v, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + t);
+  o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + t);
+} catch(e) {} };
+const sTap = () => tone(660, .05, "sine", .06);
+const sOk = () => tone(990, .09, "triangle", .1);
+const sRow = () => { tone(784, .1); setTimeout(() => tone(1175, .16), 90); };
+const sNg = () => tone(200, .3, "sawtooth", .07);
+const sClear = () => [523,659,784,1047,1319].forEach((f,i) => setTimeout(() => tone(f, .25), i*120));
+const sCount = hi => tone(hi ? 1047 : 523, .18, "square", .06);
+
+// もちっこ
+const BODY = '<ellipse cx="70" cy="112" rx="56" ry="7" fill="#0001"/><path d="M14 96 C10 52 40 22 70 22 C100 22 130 52 126 96 C126 108 112 110 70 110 C28 110 14 108 14 96Z" fill="#fff" stroke="#e3d6c0" stroke-width="2.5"/><path d="M22 98 C40 106 100 106 118 98 C120 104 110 108 70 108 C30 108 20 104 22 98Z" fill="#f1e8d8"/><ellipse cx="48" cy="42" rx="14" ry="7" fill="#fff" opacity=".95" transform="rotate(-25 48 42)"/>';
+const FACE = {
+  n:'<circle cx="54" cy="68" r="4.5" fill="#2f3a2f"/><circle cx="86" cy="68" r="4.5" fill="#2f3a2f"/><path d="M64 78 Q70 83 76 78" stroke="#2f3a2f" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="42" cy="80" rx="7" ry="4" fill="#f6b5b5"/><ellipse cx="98" cy="80" rx="7" ry="4" fill="#f6b5b5"/>',
+  h:'<path d="M47 70 Q54 61 61 70" stroke="#2f3a2f" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M79 70 Q86 61 93 70" stroke="#2f3a2f" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M61 77 Q70 90 79 77Z" fill="#e9724c"/><ellipse cx="40" cy="80" rx="8" ry="5" fill="#f39a9a"/><ellipse cx="100" cy="80" rx="8" ry="5" fill="#f39a9a"/>'
+};
+const mochi = (id, k, anim) => { const m = $(id); m.innerHTML = BODY + FACE[k] + '<text x="70" y="18" text-anchor="middle" font-size="18">✏️</text>'; m.classList.remove("hop"); void m.getBoundingClientRect(); if (anim) m.classList.add(anim); };
+
+// ── もんだいづくり ──
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = (arr, n) => shuffle(arr.slice()).slice(0, n);
+const range = (a, b) => Array.from({ length:b - a + 1 }, (_, i) => a + i);
+function makeProblem(op, size) {
+  const rows = size === 100 ? 10 : 5, cols = size === 25 ? 5 : 10;
+  // よこ（上の かず）
+  const top = cols === 10 ? shuffle(range(0, 9)) : pick(range(1, 9), 5);
+  // たて（左の かず）。ひき算は 10〜19 から ひく（くり下がりの れんしゅう）
+  let left;
+  if (op === "sub") left = rows === 10 ? shuffle(range(10, 19)) : pick(range(10, 18), 5);
+  else left = rows === 10 ? shuffle(range(0, 9)) : pick(range(1, 9), 5);
+  return { op, size, rows, cols, top, left };
+}
+const ansOf = (p, r, c) => OPS[p.op].f(p.left[r], p.top[c]);
+// うめる じゅんばん：左ききは みぎ（たての かずの がわ）から
+const orderOf = (p, lefty) => { const o = []; for (let r = 0; r < p.rows; r++) for (let k = 0; k < p.cols; k++) o.push([r, lefty ? p.cols - 1 - k : k]); return o; };
+
+// グリッドを かく。cell(r,c) → { text, cls }
+function drawGrid(el, p, lefty, cell) {
+  el.innerHTML = "";
+  el.style.gridTemplateColumns = `repeat(${p.cols + 1}, 1fr)`;
+  el.style.maxWidth = (p.cols === 5 ? 300 : 520) + "px";
+  const add = (t, cls, id) => { const d = document.createElement("div"); d.textContent = t; if (cls) d.className = cls; if (id) d.id = id; el.appendChild(d); };
+  const corner = () => add(OPS[p.op].s, "h op");
+  if (!lefty) corner();
+  p.top.forEach((n, c) => add(n, "h", "ht" + el.id + c));
+  if (lefty) corner();
+  for (let r = 0; r < p.rows; r++) {
+    if (!lefty) add(p.left[r], "h", "hl" + el.id + r);
+    for (let c = 0; c < p.cols; c++) { const x = cell(r, c); add(x.text, x.cls, "c" + el.id + r + "_" + c); }
+    if (lefty) add(p.left[r], "h", "hl" + el.id + r);
+  }
+}
+
+// ── メニュー ──
+const fmt = ms => { const s = Math.floor(ms / 1000), m = Math.floor(s / 60); return m + ":" + String(s % 60).padStart(2, "0"); };
+const fmt1 = ms => { const s = ms / 1000; return s >= 60 ? fmt(ms) : s.toFixed(1) + "びょう"; };
+function setSeg(id, val) { [...$(id).children].forEach(b => b.classList.toggle("on", b.dataset.v == val)); }
+function refreshMenu() {
+  setSeg("opSel", st.op); setSeg("sizeSel", st.size);
+  $("lefty").textContent = st.lefty ? "オン" : "オフ"; $("lefty").classList.toggle("on", st.lefty);
+  const r = rec[st.op + st.size];
+  $("bestLabel").textContent = `じこベスト（${OPS[st.op].name} ${st.size}ます）`;
+  $("bestTime").textContent = r && r.best ? fmt1(r.best) : "--";
+  const hb = $("histBox");
+  if (!r || !r.hist.length) { hb.innerHTML = `<p class="empty">まだ きろくが ないよ。めやすは ${fmt(target(st.op, st.size) * 1000)} いない！</p>`; return; }
+  const mx = Math.max(...r.hist);
+  hb.innerHTML = `<div class="empty" style="margin-top:6px">さいきんの きろく（みぎが あたらしい・ひくいほど はやい）</div><div class="hist" style="margin-top:20px">` +
+    r.hist.map(t => `<div class="${t === r.best ? "pb" : ""}" style="height:${Math.max(6, t / mx * 100)}%"><span>${fmt(t)}</span></div>`).join("") + "</div>";
+}
+$("opSel").onclick = e => { const b = e.target.closest("button"); if (!b) return; sTap(); st.op = b.dataset.v; save(); refreshMenu(); };
+$("sizeSel").onclick = e => { const b = e.target.closest("button"); if (!b) return; sTap(); st.size = +b.dataset.v; save(); refreshMenu(); };
+$("lefty").onclick = () => { sTap(); st.lefty = !st.lefty; save(); refreshMenu(); };
+
+function show(id) { ["menu", "play", "result", "print"].forEach(s => $(s).classList.toggle("hide", s !== id)); window.scrollTo(0, 0); }
+
+// ── プレイ ──
+let G = null, timer = null;
+function start() {
+  const p = makeProblem(st.op, st.size);
+  G = { p, lefty:st.lefty, order:orderOf(p, st.lefty), i:0, input:"", miss:0, helped:new Set(), wrong:new Set(), tries:0, t0:0, running:false, marks:{} };
+  drawGrid($("grid"), p, G.lefty, () => ({ text:"", cls:"" }));
+  $("miss").textContent = ""; $("hint").textContent = ""; $("time").textContent = "0:00";
+  show("play"); focusCell();
+  // 3・2・1
+  const cd = $("count"); cd.classList.remove("hide"); let n = 3;
+  const tick = () => {
+    if (n > 0) { cd.textContent = n; sCount(false); n--; setTimeout(tick, 650); }
+    else { cd.textContent = "スタート！"; sCount(true); setTimeout(() => { cd.classList.add("hide"); G.t0 = performance.now(); G.running = true;
+      timer = setInterval(() => { if (G && G.running) $("time").textContent = fmt(performance.now() - G.t0); }, 200); }, 450); }
+  };
+  tick();
+}
+function focusCell() {
+  const p = G.p; document.querySelectorAll("#grid .cur, #grid .hl").forEach(d => d.classList.remove("cur", "hl"));
+  const [r, c] = G.order[G.i];
+  $("cgrid" + r + "_" + c).classList.add("cur");
+  $("htgrid" + c).classList.add("hl"); $("hlgrid" + r).classList.add("hl");
+  $("fa").textContent = p.left[r]; $("fop").textContent = OPS[p.op].s; $("fb").textContent = p.top[c];
+  $("fans").textContent = G.input || "";
+  $("prog").textContent = G.i + "/" + p.size;
+}
+function press(k) {
+  if (!G || !G.running) return;
+  if (k === "del") { G.input = G.input.slice(0, -1); sTap(); $("fans").textContent = G.input; return; }
+  if (k === "ok") { if (G.input !== "") judge(); return; }
+  if (G.input.length >= 2) return;
+  G.input += k; sTap(); $("fans").textContent = G.input;
+  const [r, c] = G.order[G.i];
+  if (G.input.length >= String(ansOf(G.p, r, c)).length) setTimeout(judge, 90);
+}
+function judge() {
+  if (!G.running || G.input === "") return;
+  const [r, c] = G.order[G.i], a = ansOf(G.p, r, c), key = r + "_" + c;
+  if (+G.input === a) {
+    const d = $("cgrid" + key); d.textContent = a; d.classList.remove("cur");
+    d.classList.add(G.helped.has(key) ? "helped" : G.wrong.has(key) ? "wrong" : "done");
+    G.input = ""; G.tries = 0; G.i++; $("hint").textContent = "";
+    if (G.i >= G.order.length) return finish();
+    if (G.i % G.p.cols === 0) sRow(); else sOk();
+    focusCell();
+  } else {
+    G.miss++; G.tries++; G.wrong.add(key); sNg();
+    $("miss").textContent = "まちがい " + G.miss;
+    const f = $("formula"); f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake"); clearTimeout(G.shk); G.shk = setTimeout(() => f.classList.remove("shake"), 400);
+    const x = G.p.left[r], y = G.p.top[c];
+    if (G.tries >= 2) { G.helped.add(key); $("hint").textContent = `こたえは ${a} だよ。いれてみよう！`; }
+    else if (G.p.op === "sub" && y > x - 10) $("hint").textContent = `ヒント：${x} を 10と ${x - 10} に わけて、10から ${y} を ひくと…？`;
+    else if (G.p.op === "mul" && (x <= 1 || y <= 1)) $("hint").textContent = "ヒント：0を かけると 0、1を かけると そのままの かずだよ";
+    else if (G.p.op === "mul") $("hint").textContent = `ヒント：${x}の だん。${x} × ${y - 1} ＝ ${x * (y - 1)} に ${x} を たすと…？`;
+    else if (G.p.op === "add" && x + y >= 10) $("hint").textContent = `ヒント：${x} は あと ${10 - x} で 10。${y} から ${10 - x} を もらうと…？`;
+    else $("hint").textContent = "もういちど けいさんしてみよう";
+    G.input = ""; setTimeout(() => { if (G) $("fans").textContent = ""; }, 300);
+  }
+}
+function finish() {
+  G.running = false; clearInterval(timer);
+  const ms = Math.round(performance.now() - G.t0), p = G.p, k = p.op + p.size;
+  const r = rec[k] || (rec[k] = { best:0, hist:[] });
+  const clean = G.helped.size === 0;
+  const isNew = clean && (!r.best || ms < r.best);
+  if (clean) { if (isNew) r.best = ms; r.hist.push(ms); if (r.hist.length > 10) r.hist.shift(); }
+  save(); sClear();
+  const stars = 1 + (G.miss === 0 ? 1 : 0) + (ms <= target(p.op, p.size) * 1000 ? 1 : 0);
+  $("rTitle").textContent = `${OPS[p.op].name} ${p.size}ます${G.lefty ? "（左きき）" : ""}`;
+  $("rTime").textContent = fmt1(ms);
+  $("rStars").textContent = "⭐".repeat(stars) + "☆".repeat(3 - stars);
+  $("rNew").innerHTML = isNew ? '<span class="newbest">🎉 じこベスト こうしん！</span>' : "";
+  $("rMiss").textContent = G.miss; $("rHelp").textContent = G.helped.size; $("rBest").textContent = r.best ? fmt1(r.best) : "--";
+  $("rMsg").innerHTML = (G.miss === 0 ? "まちがい 0！ すばらしい！" : "まちがえた ますを ふりかえって、もういちど ちょうせんしよう。") +
+    `<br>⭐ のめやす：さいごまで・まちがい0・${fmt(target(p.op, p.size) * 1000)}いない` + (clean ? "" : "<br>（ヒントを見た回は きろくに のこらないよ）");
+  drawGrid($("rGrid"), p, G.lefty, (rr, cc) => { const kk = rr + "_" + cc; return { text:ansOf(p, rr, cc), cls:G.helped.has(kk) ? "helped" : G.wrong.has(kk) ? "wrong" : "" }; });
+  show("result"); mochi("m2", "h", "hop");
+}
+// パッド
+(() => {
+  const pad = $("pad"), keys = ["7","8","9","4","5","6","1","2","3","del","0","ok"];
+  keys.forEach(k => { const b = document.createElement("button"); b.textContent = k === "del" ? "けす" : k === "ok" ? "けってい" : k; if (k === "del") b.className = "del"; if (k === "ok") b.className = "ok";
+    b.addEventListener("pointerdown", e => { e.preventDefault(); press(k); }); pad.appendChild(b); });
+})();
+document.addEventListener("keydown", e => {
+  if ($("play").classList.contains("hide")) return;
+  if (/^[0-9]$/.test(e.key)) press(e.key); else if (e.key === "Backspace") press("del"); else if (e.key === "Enter") press("ok");
+});
+$("go").onclick = () => { sTap(); start(); };
+$("quit").onclick = () => { G = null; clearInterval(timer); $("count").classList.add("hide"); show("menu"); refreshMenu(); };
+$("again").onclick = start;
+$("toMenu").onclick = () => { show("menu"); refreshMenu(); mochi("m1", "n"); };
+
+// ── プリント ──
+function makeSheets() {
+  const p = makeProblem(st.op, st.size), title = `${OPS[p.op].name} ${p.size}ます計算`;
+  const meta = '<div class="meta"><span>　　がつ　　にち</span><span>なまえ ＿＿＿＿＿＿＿</span><span>タイム　　ふん　　びょう</span></div>';
+  $("sheets").innerHTML = `<div class="sheet"><h3>${title}</h3>${meta}<div class="grid" id="pq"></div></div>` +
+    `<div class="sheet"><h3>${title}（こたえ）</h3><div class="grid" id="pa"></div></div>`;
+  drawGrid($("pq"), p, st.lefty, () => ({ text:"", cls:"" }));
+  drawGrid($("pa"), p, st.lefty, (r, c) => ({ text:ansOf(p, r, c), cls:"ansc" }));
+  ["pq", "pa"].forEach(id => $(id).style.maxWidth = (p.cols === 5 ? 360 : 640) + "px");
+}
+$("toPrint").onclick = () => { sTap(); makeSheets(); show("print"); };
+$("reroll").onclick = () => { sTap(); makeSheets(); };
+$("doPrint").onclick = () => window.print();
+$("printBack").onclick = () => { show("menu"); refreshMenu(); };
+
+mochi("m1", "n"); refreshMenu();
+</script>
+</body>
+</html>
